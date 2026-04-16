@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>数据统计 - 后台管理</title>
+    <link rel="stylesheet" th:href="@{/webjars/bootstrap/css/bootstrap.min.css}">
+    <link rel="stylesheet" th:href="@{/webjars/font-awesome/css/all.min.css}">
+    <script src="https://cdn.jsdelivr.net/npm/echarts@5.4.3/dist/echarts.min.js"></script>
+    <style>
+        :root { --primary-color: #1890ff; --sidebar-bg: #001529; --header-bg: #001529; --content-bg: #f0f2f5; --sidebar-width: 250px; --header-height: 60px; }
+        body { font-family: 'Microsoft YaHei', Arial, sans-serif; background: var(--content-bg); min-height: 100vh; margin: 0; }
+        .admin-wrapper { display: flex; flex-direction: column; min-height: 100vh; }
+        .admin-header { background: var(--header-bg); height: var(--header-height); display: flex; align-items: center; justify-content: space-between; padding: 0 24px; box-shadow: 0 2px 8px rgba(0,0,0,0.15); position: fixed; top: 0; left: 0; right: 0; z-index: 1000; }
+        .header-left { display: flex; align-items: center; gap: 20px; }
+        .logo { color: white; font-size: 1.5rem; font-weight: bold; text-decoration: none; display: flex; align-items: center; gap: 10px; }
+        .header-right { display: flex; align-items: center; gap: 20px; }
+        .header-btn { color: rgba(255,255,255,0.85); text-decoration: none; padding: 8px 16px; border-radius: 4px; transition: all 0.3s; display: flex; align-items: center; gap: 8px; }
+        .header-btn:hover { color: white; background: rgba(255,255,255,0.1); }
+        .notification-icon { position: relative; }
+        .notification-badge { position: absolute; top: -5px; right: -5px; background: #ff4d4f; color: white; border-radius: 10px; padding: 2px 6px; font-size: 0.7rem; }
+        .user-avatar { width: 32px; height: 32px; border-radius: 50%; background: #1890ff; color: white; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+        .admin-body { display: flex; margin-top: var(--header-height); min-height: calc(100vh - var(--header-height)); }
+        .admin-sidebar { width: var(--sidebar-width); background: var(--sidebar-bg); box-shadow: 2px 0 8px rgba(0,0,0,0.15); position: fixed; left: 0; top: var(--header-height); bottom: 0; overflow-y: auto; z-index: 999; }
+        .sidebar-menu { list-style: none; padding: 0; margin: 0; }
+        .sidebar-menu li a { display: block; padding: 15px 24px; color: rgba(255,255,255,0.65); text-decoration: none; transition: all 0.3s; font-size: 14px; }
+        .sidebar-menu li a:hover { color: white; background: rgba(255,255,255,0.08); }
+        .sidebar-menu li a.active { background: #1890ff; color: white; }
+        .sidebar-menu li a i { margin-right: 10px; width: 20px; text-align: center; }
+        .admin-content { flex: 1; margin-left: var(--sidebar-width); padding: 24px; }
+        .breadcrumb { background: transparent; padding: 0; margin-bottom: 24px; font-size: 14px; }
+        .breadcrumb-item a { color: #666; text-decoration: none; }
+        .breadcrumb-item.active { color: #999; }
+        .content-card { background: white; border-radius: 15px; padding: 24px; box-shadow: 0 1px 4px rgba(0,0,0,0.1); margin-bottom: 24px; }
+        .content-card h4 { color: #333; margin-bottom: 20px; font-weight: 600; }
+        .stat-card { border-radius: 15px; padding: 20px; color: white; margin-bottom: 20px; }
+        @media (max-width: 768px) { .admin-sidebar { width: 0; overflow: hidden; } .admin-content { margin-left: 0; } .mobile-menu-btn { display: block; } }
+        .mobile-menu-btn { display: none; background: none; border: none; color: white; font-size: 1.5rem; cursor: pointer; }
+    </style>
+</head>
+<body>
+    <div class="admin-wrapper">
+        <header class="admin-header">
+            <div class="header-left">
+                <button class="mobile-menu-btn" onclick="toggleSidebar()"><i class="fas fa-bars"></i></button>
+                <a href="/admin" class="logo"><i class="fas fa-box"></i><span>后台管理系统</span></a>
+            </div>
+            <div class="header-right">
+                <a href="/" class="header-btn"><i class="fas fa-home"></i><span>返回前台</span></a>
+                <a href="/admin/messages" class="header-btn notification-icon"><i class="fas fa-bell"></i><span class="notification-badge">3</span></a>
+                <div class="user-avatar" title="管理员"><i class="fas fa-user"></i></div>
+            </div>
+        </header>
+        <div class="admin-body">
+            <nav class="admin-sidebar">
+                <ul class="sidebar-menu">
+                    <li><a href="/admin"><i class="fas fa-tachometer-alt"></i><span>Dashboard</span></a></li>
+                    <li><a href="/admin/users"><i class="fas fa-users"></i><span>用户管理</span></a></li>
+                    <li><a href="/admin/item-management"><i class="fas fa-box-open"></i><span>物品管理</span></a></li>
+                    <li><a href="/admin/categories"><i class="fas fa-tags"></i><span>分类标签管理</span></a></li>
+                    <li><a href="/admin/reports"><i class="fas fa-exclamation-triangle"></i><span>举报处理</span></a></li>
+                    <li><a href="/admin/statistics" class="active"><i class="fas fa-chart-line"></i><span>数据统计</span></a></li>
+                    <li><a href="/admin/settings"><i class="fas fa-cog"></i><span>系统设置</span></a></li>
+                </ul>
+            </nav>
+            <div class="admin-content">
+                <nav aria-label="breadcrumb" class="breadcrumb">
+                    <ol class="breadcrumb">
+                        <li class="breadcrumb-item"><a href="/admin">首页</a></li>
+                        <li class="breadcrumb-item active">数据统计</li>
+                    </ol>
+                </nav>
+                <div class="content-card">
+                    <h4><i class="fas fa-calendar-alt"></i> 数据概览</h4>
+                    <div class="row mb-3">
+                        <div class="col-md-3">
+                            <select id="timeRange" class="form-control" onchange="loadStatistics()">
+                                <option value="7">最近 7 天</option>
+                                <option value="30" selected>最近 30 天</option>
+                                <option value="90">最近 90 天</option>
+                                <option value="180">最近 180 天</option>
+                                <option value="365">最近 1 年</option>
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <button class="btn btn-primary btn-block" onclick="loadStatistics()"><i class="fas fa-sync"></i> 刷新数据</button>
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-md-3"><div class="stat-card" style="background: linear-gradient(135deg, #667eea, #764ba2);"><h4><i class="fas fa-users"></i> 总用户数</h4><h3 id="totalUsers">0</h3><p>累计注册用户</p></div></div>
+                    <div class="col-md-3"><div class="stat-card" style="background: linear-gradient(135deg, #52c41a, #73d13d);"><h4><i class="fas fa-box-open"></i> 总物品数</h4><h3 id="totalItems">0</h3><p>发布物品总量</p></div></div>
+                    <div class="col-md-3"><div class="stat-card" style="background: linear-gradient(135deg, #faad14, #ffc53d);"><h4><i class="fas fa-handshake"></i> 认领成功数</h4><h3 id="successClaims">0</h3><p>成功认领次数</p></div></div>
+                    <div class="col-md-3"><div class="stat-card" style="background: linear-gradient(135deg, #f5222d, #ff4d4f);"><h4><i class="fas fa-chart-line"></i> 成功率</h4><h3 id="successRate">0%</h3><p>认领成功率</p></div></div>
+                </div>
+                <div class="content-card">
+                    <h4><i class="fas fa-chart-line"></i> 趋势分析</h4>
+                    <div id="trendChart" style="width: 100%; height: 400px;"></div>
+                </div>
+                
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="content-card">
+                            <h4><i class="fas fa-chart-pie"></i> 物品分类分布</h4>
+                            <div id="categoryChart" style="width: 100%; height: 400px;"></div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="content-card">
+                            <h4><i class="fas fa-chart-bar"></i> 失物/招领对比</h4>
+                            <div id="typeChart" style="width: 100%; height: 400px;"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <script th:src="@{/webjars/jquery/jquery.min.js}"></script>
+    <script th:src="@{/webjars/bootstrap/js/bootstrap.bundle.min.js}"></script>
+    <script>
+        let trendChartInstance = null;
+        let categoryChartInstance = null;
+        let typeChartInstance = null;
+        $(document).ready(function() { initCharts(); loadStatistics(); });
+        function toggleSidebar() { const sidebar = document.querySelector('.admin-sidebar'); sidebar.style.width = sidebar.style.width === '0px' ? '250px' : '0px'; }
+        function initCharts() {
+            // 禁用 ECharts 的本地存储访问，避免浏览器隐私警告
+            echarts.setTheme('light');
+            trendChartInstance = echarts.init(document.getElementById('trendChart'));
+            categoryChartInstance = echarts.init(document.getElementById('categoryChart'));
+            typeChartInstance = echarts.init(document.getElementById('typeChart'));
+            window.addEventListener('resize', function() { 
+                trendChartInstance.resize(); 
+                categoryChartInstance.resize(); 
+                typeChartInstance.resize();
+            });
+        }
+        function loadStatistics() {
+            const days = $('#timeRange').val();
+            $.ajax({ url: '/admin/api/statistics/overview', method: 'GET', success: function(response) {
+                const isSuccess = response.code === 200 || response.code === 'success' || response.message === 'success';
+                if (isSuccess && response.data) {
+                    const data = response.data;
+                    $('#totalUsers').text(data.totalUsers || 0);
+                    $('#totalItems').text(data.totalItems || 0);
+                    $('#successClaims').text(data.successClaims || 0);
+                    $('#successRate').text((data.successRate || 0) + '%');
+                }
+            }, error: function(err) { console.error('加载统计数据失败:', err); } });
+        }
+    </script>
+</body>
+</html>

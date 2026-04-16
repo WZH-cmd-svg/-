@@ -1,0 +1,776 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>用户管理 - 后台管理</title>
+    
+    <!-- Bootstrap CSS -->
+    <link rel="stylesheet" th:href="@{/webjars/bootstrap/css/bootstrap.min.css}">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" th:href="@{/webjars/font-awesome/css/all.min.css}">
+    
+    <style>
+        :root {
+            --primary-color: #1890ff;
+            --sidebar-bg: #001529;
+            --header-bg: #001529;
+            --content-bg: #f0f2f5;
+            --sidebar-width: 250px;
+            --header-height: 60px;
+        }
+        
+        body {
+            font-family: 'Microsoft YaHei', Arial, sans-serif;
+            background: var(--content-bg);
+            min-height: 100vh;
+            margin: 0;
+        }
+        
+        .admin-wrapper {
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+        
+        /* 顶部导航栏样式 */
+        .admin-header {
+            background: var(--header-bg);
+            height: var(--header-height);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 24px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 1000;
+        }
+        
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+        
+        .logo {
+            color: white;
+            font-size: 1.5rem;
+            font-weight: bold;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+        
+        .header-btn {
+            color: rgba(255, 255, 255, 0.85);
+            text-decoration: none;
+            padding: 8px 16px;
+            border-radius: 4px;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .header-btn:hover {
+            color: white;
+            background: rgba(255, 255, 255, 0.1);
+        }
+        
+        .notification-icon {
+            position: relative;
+        }
+        
+        .notification-badge {
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            background: #ff4d4f;
+            color: white;
+            border-radius: 10px;
+            padding: 2px 6px;
+            font-size: 0.7rem;
+        }
+        
+        .user-avatar {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: #1890ff;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+        }
+        
+        /* 主体布局 */
+        .admin-body {
+            display: flex;
+            margin-top: var(--header-height);
+            min-height: calc(100vh - var(--header-height));
+        }
+        
+        /* 左侧菜单栏样式 */
+        .admin-sidebar {
+            width: var(--sidebar-width);
+            background: var(--sidebar-bg);
+            box-shadow: 2px 0 8px rgba(0, 0, 0, 0.15);
+            position: fixed;
+            left: 0;
+            top: var(--header-height);
+            bottom: 0;
+            overflow-y: auto;
+            z-index: 999;
+        }
+        
+        .sidebar-menu {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+        
+        .sidebar-menu li a {
+            display: block;
+            padding: 15px 24px;
+            color: rgba(255, 255, 255, 0.65);
+            text-decoration: none;
+            transition: all 0.3s;
+            font-size: 14px;
+        }
+        
+        .sidebar-menu li a:hover {
+            color: white;
+            background: rgba(255, 255, 255, 0.08);
+        }
+        
+        .sidebar-menu li a.active {
+            background: #1890ff;
+            color: white;
+        }
+        
+        .sidebar-menu li a i {
+            margin-right: 10px;
+            width: 20px;
+            text-align: center;
+        }
+        
+        /* 主内容区域 */
+        .admin-content {
+            flex: 1;
+            margin-left: var(--sidebar-width);
+            padding: 24px;
+        }
+        
+        /* 面包屑导航 */
+        .breadcrumb {
+            background: transparent;
+            padding: 0;
+            margin-bottom: 24px;
+            font-size: 14px;
+        }
+        
+        .breadcrumb-item a {
+            color: #666;
+            text-decoration: none;
+        }
+        
+        .breadcrumb-item.active {
+            color: #999;
+        }
+        
+        /* 卡片样式 */
+        .content-card {
+            background: white;
+            border-radius: 15px;
+            padding: 24px;
+            box-shadow: 0 1px 4px rgba(0, 0, 0, 0.1);
+            margin-bottom: 24px;
+        }
+        
+        .content-card h4 {
+            color: #333;
+            margin-bottom: 20px;
+            font-weight: 600;
+        }
+        
+        /* 表格样式 */
+        .table thead {
+            background: #f5f7fa;
+        }
+        
+        .table thead th {
+            border: none;
+            padding: 15px;
+            color: #333;
+            font-weight: 600;
+        }
+        
+        .table tbody tr {
+            transition: all 0.3s;
+        }
+        
+        .table tbody tr:hover {
+            background: #f5f7fa;
+        }
+        
+        /* 按钮样式 */
+        .btn {
+            border-radius: 4px;
+            transition: all 0.3s;
+        }
+        
+        .btn-primary {
+            background: #1890ff;
+            border-color: #1890ff;
+        }
+        
+        .btn-primary:hover {
+            background: #40a9ff;
+            border-color: #40a9ff;
+        }
+        
+        .btn-info {
+            background: #13c2c2;
+            border-color: #13c2c2;
+        }
+        
+        .btn-warning {
+            background: #faad14;
+            border-color: #faad14;
+        }
+        
+        .btn-danger {
+            background: #f5222d;
+            border-color: #f5222d;
+        }
+        
+        .btn-success {
+            background: #52c41a;
+            border-color: #52c41a;
+        }
+        
+        /* 徽章样式 */
+        .badge {
+            padding: 5px 10px;
+            border-radius: 12px;
+            font-size: 12px;
+        }
+        
+        /* 响应式设计 */
+        @media (max-width: 768px) {
+            .admin-sidebar {
+                width: 0;
+                overflow: hidden;
+            }
+            
+            .admin-content {
+                margin-left: 0;
+            }
+            
+            .mobile-menu-btn {
+                display: block;
+            }
+        }
+        
+        .mobile-menu-btn {
+            display: none;
+            background: none;
+            border: none;
+            color: white;
+            font-size: 1.5rem;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+    <div class="admin-wrapper">
+        <!-- 顶部导航栏 -->
+        <header class="admin-header">
+            <div class="header-left">
+                <button class="mobile-menu-btn" onclick="toggleSidebar()">
+                    <i class="fas fa-bars"></i>
+                </button>
+                <a href="/admin" class="logo">
+                    <i class="fas fa-box"></i>
+                    <span>后台管理系统</span>
+                </a>
+            </div>
+            <div class="header-right">
+                <a href="/" class="header-btn">
+                    <i class="fas fa-home"></i>
+                    <span>返回前台</span>
+                </a>
+                <a href="/admin/messages" class="header-btn notification-icon">
+                    <i class="fas fa-bell"></i>
+                    <span class="notification-badge">3</span>
+                </a>
+                <div class="user-avatar" title="管理员">
+                    <i class="fas fa-user"></i>
+                </div>
+            </div>
+        </header>
+
+        <!-- 主体布局 -->
+        <div class="admin-body">
+            <!-- 左侧菜单栏 -->
+            <nav class="admin-sidebar">
+                <ul class="sidebar-menu">
+                    <li>
+                        <a href="/admin">
+                            <i class="fas fa-tachometer-alt"></i>
+                            <span>Dashboard</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="/admin/users" class="active">
+                            <i class="fas fa-users"></i>
+                            <span>用户管理</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="/admin/item-management">
+                            <i class="fas fa-box-open"></i>
+                            <span>物品管理</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="/admin/categories">
+                            <i class="fas fa-tags"></i>
+                            <span>分类标签管理</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="/admin/reports">
+                            <i class="fas fa-exclamation-triangle"></i>
+                            <span>举报处理</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="/admin/statistics">
+                            <i class="fas fa-chart-line"></i>
+                            <span>数据统计</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="/admin/settings">
+                            <i class="fas fa-cog"></i>
+                            <span>系统设置</span>
+                        </a>
+                    </li>
+                </ul>
+            </nav>
+
+            <!-- 主内容区域 -->
+            <div class="admin-content">
+                <!-- 面包屑导航 -->
+                <nav aria-label="breadcrumb" class="breadcrumb">
+                    <ol class="breadcrumb">
+                        <li class="breadcrumb-item"><a href="/admin">首页</a></li>
+                        <li class="breadcrumb-item active" aria-current="page">用户管理</li>
+                    </ol>
+                </nav>
+
+                <!-- 用户管理内容 -->
+                <div class="content-card">
+                    <h4><i class="fas fa-users"></i> 用户列表</h4>
+                    
+                    <!-- 搜索和筛选 -->
+                    <div class="row mb-3">
+                        <div class="col-md-4">
+                            <input type="text" id="searchInput" class="form-control" placeholder="搜索学号/姓名/学院...">
+                        </div>
+                        <div class="col-md-3">
+                            <select id="statusFilter" class="form-control">
+                                <option value="">全部状态</option>
+                                <option value="1">正常</option>
+                                <option value="0">禁用</option>
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <select id="roleFilter" class="form-control">
+                                <option value="">全部角色</option>
+                                <option value="USER">普通用户</option>
+                                <option value="ADMIN">管理员</option>
+                            </select>
+                        </div>
+                        <div class="col-md-2">
+                            <button class="btn btn-primary btn-block" onclick="searchUsers()">
+                                <i class="fas fa-search"></i> 搜索
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- 批量操作栏 -->
+                    <div class="row mb-3">
+                        <div class="col-md-12">
+                            <button class="btn btn-danger" onclick="batchToggleUsers('disable')">
+                                <i class="fas fa-ban"></i> 批量禁用
+                            </button>
+                            <button class="btn btn-success" onclick="batchToggleUsers('enable')">
+                                <i class="fas fa-check"></i> 批量启用
+                            </button>
+                            <button class="btn btn-info" onclick="exportUsers()">
+                                <i class="fas fa-file-excel"></i> 导出 Excel
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- 用户表格 -->
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th width="50">
+                                        <input type="checkbox" id="selectAll" onchange="toggleSelectAll()">
+                                    </th>
+                                    <th>ID</th>
+                                    <th>学号</th>
+                                    <th>姓名</th>
+                                    <th>学院</th>
+                                    <th>手机号</th>
+                                    <th>邮箱</th>
+                                    <th>角色</th>
+                                    <th>状态</th>
+                                    <th>注册时间</th>
+                                    <th>操作</th>
+                                </tr>
+                            </thead>
+                            <tbody id="userTableBody">
+                                <tr>
+                                    <td colspan="10" class="text-center text-muted">加载中...</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- 分页 -->
+                    <nav aria-label="Page navigation">
+                        <ul class="pagination justify-content-center" id="pagination">
+                            <!-- 分页将通过 JS 动态生成 -->
+                        </ul>
+                    </nav>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 禁用/启用用户确认模态框 -->
+    <div class="modal fade" id="toggleUserModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="toggleModalTitle">确认操作</h5>
+                    <button type="button" class="close" data-dismiss="modal">
+                        <span>&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <p id="toggleMessage">确定要执行此操作吗？</p>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-dismiss="modal">取消</button>
+                    <button type="button" class="btn btn-primary" id="confirmToggleBtn">确认</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 重置密码模态框 -->
+    <div class="modal fade" id="resetPasswordModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">重置密码</h5>
+                    <button type="button" class="close" data-dismiss="modal">
+                        <span>&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <div class="alert alert-warning">
+                        <i class="fas fa-exclamation-triangle"></i>
+                        重置后用户首次登录需要修改密码
+                    </div>
+                    <input type="hidden" id="resetUserId">
+                    <div class="form-group">
+                        <label>新密码</label>
+                        <input type="password" id="newPassword" class="form-control" placeholder="请输入新密码">
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-dismiss="modal">取消</button>
+                    <button type="button" class="btn btn-primary" onclick="confirmResetPassword()">确认重置</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- jQuery -->
+    <script th:src="@{/webjars/jquery/jquery.min.js}"></script>
+    <!-- Bootstrap JS -->
+    <script th:src="@{/webjars/bootstrap/js/bootstrap.bundle.min.js}"></script>
+    
+    <script>
+        // 移动端菜单切换
+        function toggleSidebar() {
+            const sidebar = document.querySelector('.admin-sidebar');
+            if (sidebar.style.width === '0px' || sidebar.style.width === '') {
+                sidebar.style.width = '250px';
+            } else {
+                sidebar.style.width = '0px';
+            }
+        }
+
+        let currentPage = 1;
+        let totalPages = 1;
+
+        $(document).ready(function() {
+            loadUsers(1);
+        });
+
+        function loadUsers(page) {
+            const search = $('#searchInput').val();
+            const status = $('#statusFilter').val();
+
+            $.ajax({
+                url: '/admin/api/user/list',
+                method: 'GET',
+                data: {
+                    page: page,
+                    size: 10,
+                    keyword: search,
+                    status: status
+                },
+                success: function(response) {
+                    console.log('API 返回:', response);
+                    
+                    // 判断成功：code 为 200 或 'success'
+                    const isSuccess = response.code === 200 || response.code === 'success' || response.message === 'success';
+                    
+                    if (!isSuccess) {
+                        console.error('API 返回错误:', response.message);
+                        $('#userTableBody').html('<tr><td colspan="10" class="text-center text-danger">加载失败：' + (response.message || '未知错误') + '</td></tr>');
+                        return;
+                    }
+                    
+                    if (!response.data) {
+                        console.log('没有数据');
+                        $('#userTableBody').html('<tr><td colspan="10" class="text-center text-muted">暂无数据</td></tr>');
+                        return;
+                    }
+                    
+                    const data = response.data;
+                    
+                    // 兼容两种格式：Spring Data Page 和自定义 PageResult
+                    const users = data.content || data.list || [];
+                    console.log('用户数据:', users);
+                    
+                    if (!users || users.length === 0) {
+                        $('#userTableBody').html('<tr><td colspan="10" class="text-center text-muted">暂无数据</td></tr>');
+                        return;
+                    }
+                    
+                    renderUserTable(users);
+                    
+                    // 兼容分页参数
+                    const pageNum = data.number !== undefined ? data.number : (data.pageNum || 1);
+                    const totalPages = data.totalPages || 1;
+                    const totalElements = data.totalElements || data.total || 0;
+                    
+                    renderPagination({
+                        number: pageNum,
+                        totalPages: totalPages,
+                        totalElements: totalElements,
+                        first: pageNum === 0 || pageNum === 1,
+                        last: pageNum === totalPages - 1 || pageNum === totalPages
+                    });
+                    
+                    currentPage = pageNum + 1;
+                },
+                error: function(err) {
+                    console.error('加载用户列表失败:', err);
+                    console.error('错误详情:', err.responseText || err.statusText);
+                    $('#userTableBody').html('<tr><td colspan="10" class="text-center text-danger">加载失败，请检查网络或刷新重试</td></tr>');
+                }
+            });
+        }
+
+        function renderUserTable(users) {
+            let html = '';
+            if (users && users.length > 0) {
+                users.forEach(user => {
+                    const statusBadge = user.status === 1 
+                        ? '<span class="badge badge-success">正常</span>' 
+                        : '<span class="badge badge-danger">禁用</span>';
+                    
+                    const roleBadge = user.role === 'ADMIN'
+                        ? '<span class="badge badge-primary">管理员</span>'
+                        : '<span class="badge badge-info">普通用户</span>';
+
+                    html += `
+                        <tr>
+                            <td>
+                                <input type="checkbox" class="user-checkbox" value="${user.id}">
+                            </td>
+                            <td>${user.id}</td>
+                            <td>${user.studentId || '-'}</td>
+                            <td>${user.name || '-'}</td>
+                            <td>${user.department || '-'}</td>
+                            <td>${user.phone || '-'}</td>
+                            <td>${user.email || '-'}</td>
+                            <td>${roleBadge}</td>
+                            <td>${statusBadge}</td>
+                            <td>${new Date(user.createdTime).toLocaleDateString()}</td>
+                            <td>
+                                <button class="btn btn-sm btn-info" onclick="viewUserDetail(${user.id})">
+                                    <i class="fas fa-eye"></i>
+                                </button>
+                                ${user.role !== 'ADMIN' ? `
+                                <button class="btn btn-sm btn-warning" onclick="openResetPasswordModal(${user.id})">
+                                    <i class="fas fa-key"></i>
+                                </button>
+                                ` : ''}
+                                <button class="btn btn-sm ${user.status === 1 ? 'btn-danger' : 'btn-success'}" 
+                                        onclick="toggleUserStatus(${user.id}, ${user.status})">
+                                    <i class="fas ${user.status === 1 ? 'fa-ban' : 'fa-check'}"></i>
+                                </button>
+                                <button class="btn btn-sm btn-danger" onclick="deleteUser(${user.id})">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </td>
+                        </tr>
+                    `;
+                });
+            } else {
+                html = '<tr><td colspan="10" class="text-center text-muted">暂无数据</td></tr>';
+            }
+            $('#userTableBody').html(html);
+        }
+
+        function renderPagination(pageData) {
+            let html = '';
+            
+            // 上一页
+            html += `
+                <li class="page-item ${!pageData.first ? '' : 'disabled'}">
+                    <a class="page-link" href="#" onclick="loadUsers(${pageData.number}); return false;">上一页</a>
+                </li>
+            `;
+
+            // 页码
+            for (let i = 1; i <= pageData.totalPages; i++) {
+                html += `
+                    <li class="page-item ${i === pageData.number + 1 ? 'active' : ''}">
+                        <a class="page-link" href="#" onclick="loadUsers(${i}); return false;">${i}</a>
+                    </li>
+                `;
+            }
+
+            // 下一页
+            html += `
+                <li class="page-item ${!pageData.last ? '' : 'disabled'}">
+                    <a class="page-link" href="#" onclick="loadUsers(${pageData.number + 2}); return false;">下一页</a>
+                </li>
+            `;
+
+            $('#pagination').html(html);
+        }
+
+        function searchUsers() {
+            loadUsers(1);
+        }
+
+        function viewUserDetail(userId) {
+            window.location.href = `/admin/users/${userId}`;
+        }
+
+        function toggleUserStatus(userId, currentStatus) {
+            const action = currentStatus === 1 ? '禁用' : '启用';
+            const message = `确定要${action}该用户吗？`;
+            
+            if (confirm(message)) {
+                $.ajax({
+                    url: `/admin/api/user/${userId}/toggle-status`,
+                    method: 'POST',
+                    data: { status: currentStatus === 1 ? 0 : 1 },
+                    success: function(response) {
+                        if (response.code === 0) {
+                            alert(`${action}成功`);
+                            loadUsers(currentPage);
+                        } else {
+                            alert(response.message || '操作失败');
+                        }
+                    },
+                    error: function(err) {
+                        alert('操作失败，请重试');
+                    }
+                });
+            }
+        }
+
+        function openResetPasswordModal(userId) {
+            $('#resetUserId').val(userId);
+            $('#newPassword').val('');
+            $('#resetPasswordModal').modal('show');
+        }
+
+        function confirmResetPassword() {
+            const userId = $('#resetUserId').val();
+            const newPassword = $('#newPassword').val();
+
+            if (!newPassword || newPassword.length < 6) {
+                alert('密码至少需要 6 位');
+                return;
+            }
+
+            $.ajax({
+                url: `/admin/api/user/${userId}/reset-password`,
+                method: 'POST',
+                contentType: 'application/json',
+                data: JSON.stringify({ password: newPassword }),
+                success: function(response) {
+                    if (response.code === 0) {
+                        alert('密码重置成功');
+                        $('#resetPasswordModal').modal('hide');
+                    } else {
+                        alert(response.message || '重置失败');
+                    }
+                },
+                error: function(err) {
+                    alert('重置失败，请重试');
+                }
+            });
+        }
+
+        function deleteUser(userId) {
+            if (confirm('确定要删除该用户吗？此操作不可恢复！')) {
+                $.ajax({
+                    url: `/admin/api/user/${userId}`,
+                    method: 'DELETE',
+                    success: function(response) {
+                        if (response.code === 0) {
+                            alert('删除成功');
+                            loadUsers(currentPage);
+                        } else {
+                            alert(response.message || '删除失败');
+                        }
+                    },
+                    error: function(err) {
+                        alert('删除失败，请重试');
+                    }
+                });
+            }
+        }
+    </script>
+</body>
+</html>

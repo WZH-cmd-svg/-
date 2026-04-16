@@ -1,0 +1,822 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>我的认领 - 校园失物招领系统</title>
+    <link rel="stylesheet" href="/webjars/bootstrap/5.3.0/css/bootstrap.min.css">
+    <link rel="stylesheet" href="/webjars/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-color: #1890ff;
+            --success-color: #52c41a;
+            --warning-color: #faad14;
+            --error-color: #f5222d;
+            --gradient-bg: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        
+        body {
+            background: #f0f2f5;  /* 修改为浅灰背景，符合设计规范 */
+            min-height: 100vh;
+            padding: 2rem 0;
+            font-family: 'Microsoft YaHei', Arial, sans-serif;
+        }
+        
+        .page-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+        
+        /* 主内容区样式 */
+        .main-content {
+            width: 100%;
+        }
+        
+        /* 头部导航 */
+        .header-nav {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            padding: 1.5rem 2rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.15);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .logo {
+            font-size: 1.8rem;
+            font-weight: bold;
+            background: var(--gradient-bg);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .nav-links a {
+            color: #333;
+            text-decoration: none;
+            margin-left: 2rem;
+            font-weight: 500;
+            transition: all 0.3s;
+            padding: 0.5rem 1.5rem;
+            border-radius: 25px;
+        }
+        
+        .nav-links a:hover {
+            background: var(--gradient-bg);
+            color: white;
+            transform: translateY(-2px);
+        }
+        
+        /* 主内容区 */
+        .main-card {
+            background: white;
+            border-radius: 15px;  /* 修改为 15px */
+            padding: 3rem;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+            margin-bottom: 2rem;
+        }
+        
+        .page-title {
+            font-size: 2.5rem;
+            font-weight: bold;
+            background: var(--gradient-bg);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 2rem;
+            text-align: center;
+        }
+        
+        /* 筛选标签 */
+        .filter-tabs {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+        }
+        
+        .filter-tab {
+            padding: 0.75rem 2rem;
+            border: 2px solid #e0e0e0;
+            border-radius: 25px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: 500;
+            background: white;
+        }
+        
+        .filter-tab:hover {
+            border-color: var(--primary-color);
+            color: var(--primary-color);
+            transform: translateY(-2px);
+        }
+        
+        .filter-tab.active {
+            background: var(--gradient-bg);
+            color: white;
+            border-color: transparent;
+        }
+        
+        /* 认领记录卡片 */
+        .claim-item {
+            border: 2px solid #f0f0f0;
+            border-radius: 15px;  /* 修改为 15px */
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            transition: all 0.3s;
+            background: white;
+        }
+        
+        .claim-item:hover {
+            border-color: var(--primary-color);
+            box-shadow: 0 5px 20px rgba(24, 144, 255, 0.2);
+            transform: translateY(-3px);
+        }
+        
+        .claim-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+            padding-bottom: 1rem;
+            border-bottom: 2px solid #f5f5f5;
+        }
+        
+        .item-title {
+            font-size: 1.3rem;
+            font-weight: bold;
+            color: #333;
+            margin: 0;
+        }
+        
+        /* 状态标签 */
+        .status-badge {
+            padding: 0.5rem 1.5rem;
+            border-radius: 25px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .status-pending {
+            background: linear-gradient(135deg, #fff7e6 0%, #ffe7c7 100%);
+            color: #fa8c16;
+            border: 2px solid #ffd591;
+        }
+        
+        .status-approved {
+            background: linear-gradient(135deg, #f6ffed 0%, #d9f7be 100%);
+            color: #52c41a;
+            border: 2px solid #b7eb8f;
+        }
+        
+        .status-rejected {
+            background: linear-gradient(135deg, #fff1f0 0%, #ffccc7 100%);
+            color: #f5222d;
+            border: 2px solid #ffa39e;
+        }
+        
+        .status-completed {
+            background: linear-gradient(135deg, #e6f7ff 0%, #bae7ff 100%);
+            color: #1890ff;
+            border: 2px solid #91d5ff;
+        }
+        
+        .claim-info {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+        
+        .info-row {
+            display: flex;
+            align-items: flex-start;
+            gap: 0.75rem;
+        }
+        
+        .info-icon {
+            width: 40px;
+            height: 40px;
+            background: var(--gradient-bg);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            flex-shrink: 0;
+        }
+        
+        .info-content {
+            flex: 1;
+        }
+        
+        .info-label {
+            font-size: 0.85rem;
+            color: #999;
+            margin-bottom: 0.25rem;
+        }
+        
+        .info-value {
+            font-size: 1rem;
+            color: #333;
+            font-weight: 500;
+        }
+        
+        .claim-reason {
+            background: #f8f9fa;
+            padding: 1rem;
+            border-radius: 10px;
+            margin: 1rem 0;
+            border-left: 4px solid var(--primary-color);
+        }
+        
+        .reason-label {
+            font-weight: 600;
+            color: var(--primary-color);
+            margin-bottom: 0.5rem;
+        }
+        
+        .reason-text {
+            color: #666;
+            line-height: 1.6;
+        }
+        
+        /* 操作按钮 */
+        .action-buttons {
+            display: flex;
+            gap: 1rem;
+            margin-top: 1.5rem;
+            padding-top: 1.5rem;
+            border-top: 2px solid #f0f0f0;
+        }
+        
+        .btn-action {
+            padding: 0.75rem 2rem;
+            border-radius: 25px;
+            font-weight: 600;
+            transition: all 0.3s;
+            border: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .btn-primary {
+            background: var(--gradient-bg);
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+        }
+        
+        .btn-outline {
+            background: white;
+            border: 2px solid #d9d9d9;
+            color: #666;
+        }
+        
+        .btn-outline:hover {
+            border-color: var(--primary-color);
+            color: var(--primary-color);
+        }
+        
+        .btn-danger {
+            background: linear-gradient(135deg, #ff4d4f 0%, #ff7875 100%);
+            color: white;
+        }
+        
+        /* 空状态 */
+        .empty-state {
+            text-align: center;
+            padding: 4rem 2rem;
+        }
+        
+        .empty-icon {
+            font-size: 5rem;
+            color: #d9d9d9;
+            margin-bottom: 1.5rem;
+        }
+        
+        .empty-title {
+            font-size: 1.5rem;
+            color: #999;
+            margin-bottom: 1rem;
+        }
+        
+        .empty-desc {
+            color: #bbb;
+            margin-bottom: 2rem;
+        }
+        
+        /* 分页 */
+        .pagination-container {
+            display: flex;
+            justify-content: center;
+            margin-top: 2rem;
+        }
+        
+        .pagination .page-link {
+            border-radius: 10px;
+            margin: 0 0.25rem;
+            border: 2px solid #e0e0e0;
+            color: #666;
+            padding: 0.75rem 1.25rem;
+            transition: all 0.3s;
+        }
+        
+        .pagination .page-link:hover {
+            border-color: var(--primary-color);
+            color: var(--primary-color);
+            transform: translateY(-2px);
+        }
+        
+        .pagination .page-item.active .page-link {
+            background: var(--gradient-bg);
+            border-color: transparent;
+            color: white;
+        }
+        
+        /* 进度条 */
+        .progress-track {
+            background: #f5f5f5;
+            border-radius: 10px;
+            padding: 1rem;
+            margin: 1rem 0;
+        }
+        
+        .progress-steps {
+            display: flex;
+            justify-content: space-between;
+            position: relative;
+        }
+        
+        .progress-steps::before {
+            content: '';
+            position: absolute;
+            top: 20px;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: #e0e0e0;
+            z-index: 1;
+        }
+        
+        .step {
+            position: relative;
+            z-index: 2;
+            text-align: center;
+            flex: 1;
+        }
+        
+        .step-circle {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: white;
+            border: 3px solid #e0e0e0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 0.5rem;
+            font-weight: bold;
+            color: #999;
+            transition: all 0.3s;
+        }
+        
+        .step.active .step-circle {
+            background: var(--gradient-bg);
+            border-color: transparent;
+            color: white;
+        }
+        
+        .step.completed .step-circle {
+            background: var(--success-color);
+            border-color: transparent;
+            color: white;
+        }
+        
+        .step-label {
+            font-size: 0.85rem;
+            color: #999;
+        }
+        
+        .step.active .step-label {
+            color: var(--primary-color);
+            font-weight: 600;
+        }
+        
+        /* 响应式 */
+        @media (max-width: 768px) {
+            .main-card {
+                padding: 2rem 1.5rem;
+            }
+            
+            .page-title {
+                font-size: 2rem;
+            }
+            
+            .claim-header {
+                flex-direction: column;
+                gap: 1rem;
+                align-items: flex-start;
+            }
+            
+            .action-buttons {
+                flex-direction: column;
+            }
+            
+            .btn-action {
+                width: 100%;
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="page-container">
+        <!-- 主内容区 -->
+        <div class="main-content">
+            <div class="main-card">
+                <h1 class="page-title">
+                    <i class="fas fa-clipboard-list"></i> 我的认领记录
+                </h1>
+            
+            <!-- 筛选标签 -->
+            <div class="filter-tabs">
+                <div class="filter-tab active" data-status="all">
+                    <i class="fas fa-th-large"></i> 全部
+                </div>
+                <div class="filter-tab" data-status="PENDING">
+                    <i class="fas fa-clock"></i> 待审核
+                </div>
+                <div class="filter-tab" data-status="APPROVED">
+                    <i class="fas fa-check-circle"></i> 已通过
+                </div>
+                <div class="filter-tab" data-status="REJECTED">
+                    <i class="fas fa-times-circle"></i> 已拒绝
+                </div>
+                <div class="filter-tab" data-status="COMPLETED">
+                    <i class="fas fa-flag-checkered"></i> 已完成
+                </div>
+            </div>
+            
+            <!-- 认领记录列表 -->
+            <div id="claimList">
+                <!-- 动态加载 -->
+            </div>
+            
+            <!-- 分页 -->
+            <div class="pagination-container" id="pagination">
+                <!-- 动态加载 -->
+            </div>
+        </div>
+    </div>
+    
+    <script src="/webjars/jquery/3.7.0/jquery.min.js"></script>
+    <script src="/webjars/bootstrap/5.3.0/js/bootstrap.bundle.min.js"></script>
+    <script>
+        let currentPage = 1;
+        let currentStatus = 'all';
+        
+        // 页面加载时获取数据
+        $(document).ready(function() {
+            loadClaims(currentPage);
+            initFilterTabs();
+        });
+        
+        // 初始化筛选标签
+        function initFilterTabs() {
+            $('.filter-tab').click(function() {
+                $('.filter-tab').removeClass('active');
+                $(this).addClass('active');
+                currentStatus = $(this).data('status');
+                currentPage = 1;
+                loadClaims(currentPage);
+            });
+        }
+        
+        // 加载认领记录
+        async function loadClaims(page) {
+            try {
+                const url = currentStatus === 'all' 
+                    ? `/user/api/my-claims?page=${page}&size=10`
+                    : `/user/api/my-claims?status=${currentStatus}&page=${page}&size=10`;
+                
+                const response = await fetch(url);
+                const result = await response.json();
+                
+                if (result.code === 0 || result.code === 200) {
+                    renderClaims(result.data);
+                    renderPagination(result.data, page);
+                } else {
+                    showError(result.message);
+                }
+            } catch (error) {
+                showError('加载失败：' + error.message);
+            }
+        }
+        
+        // 渲染认领列表
+        function renderClaims(data) {
+            const container = $('#claimList');
+            
+            if (!data.list || data.list.length === 0) {
+                container.html(`
+                    <div class="empty-state">
+                        <div class="empty-icon">
+                            <i class="fas fa-inbox"></i>
+                        </div>
+                        <div class="empty-title">暂无认领记录</div>
+                        <div class="empty-desc">快去发现你需要的物品吧！</div>
+                        <a href="/item-list" class="btn-action btn-primary">
+                            <i class="fas fa-search"></i> 浏览物品
+                        </a>
+                    </div>
+                `);
+                return;
+            }
+            
+            let html = '';
+            data.list.forEach(claim => {
+                const statusInfo = getStatusInfo(claim.status);
+                const progressSteps = getProgressSteps(claim.status);
+                
+                html += `
+                    <div class="claim-item">
+                        <div class="claim-header">
+                            <h3 class="item-title">${escapeHtml(claim.itemTitle || '物品')}</h3>
+                            <span class="status-badge ${statusInfo.class}">
+                                <i class="${statusInfo.icon}"></i>
+                                ${statusInfo.text}
+                            </span>
+                        </div>
+                        
+                        <div class="claim-info">
+                            <div class="info-row">
+                                <div class="info-icon">
+                                    <i class="fas fa-calendar"></i>
+                                </div>
+                                <div class="info-content">
+                                    <div class="info-label">申请时间</div>
+                                    <div class="info-value">${formatDate(claim.createdTime)}</div>
+                                </div>
+                            </div>
+                            <div class="info-row">
+                                <div class="info-icon">
+                                    <i class="fas fa-map-marker-alt"></i>
+                                </div>
+                                <div class="info-content">
+                                    <div class="info-label">物品位置</div>
+                                    <div class="info-value">${escapeHtml(claim.itemLocation || '未知')}</div>
+                                </div>
+                            </div>
+                            <div class="info-row">
+                                <div class="info-icon">
+                                    <i class="fas fa-phone"></i>
+                                </div>
+                                <div class="info-content">
+                                    <div class="info-label">联系方式</div>
+                                    <div class="info-value">${escapeHtml(claim.contactPhone || '未提供')}</div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="claim-reason">
+                            <div class="reason-label"><i class="fas fa-comment-dots"></i> 认领理由</div>
+                            <div class="reason-text">${escapeHtml(claim.reason)}</div>
+                        </div>
+                        
+                        ${progressSteps}
+                        
+                        <div class="action-buttons">
+                            ${getActionButtons(claim)}
+                        </div>
+                    </div>
+                `;
+            });
+            
+            container.html(html);
+        }
+        
+        // 获取状态信息
+        function getStatusInfo(status) {
+            const statusMap = {
+                'PENDING': { text: '待审核', class: 'status-pending', icon: 'fas fa-clock' },
+                'APPROVED': { text: '已通过', class: 'status-approved', icon: 'fas fa-check-circle' },
+                'REJECTED': { text: '已拒绝', class: 'status-rejected', icon: 'fas fa-times-circle' },
+                'COMPLETED': { text: '已完成', class: 'status-completed', icon: 'fas fa-flag-checkered' }
+            };
+            return statusMap[status] || { text: status, class: '', icon: 'fas fa-question' };
+        }
+        
+        // 获取进度条
+        function getProgressSteps(status) {
+            const steps = {
+                'PENDING': [true, false, false, false],
+                'APPROVED': [true, true, false, false],
+                'REJECTED': [true, false, true, false],
+                'COMPLETED': [true, true, false, true]
+            };
+            
+            const currentSteps = steps[status] || [false, false, false, false];
+            const stepNames = ['已提交', '审核中', '已拒绝', '已完成'];
+            
+            let html = '<div class="progress-track"><div class="progress-steps">';
+            stepNames.forEach((name, index) => {
+                const isActive = currentSteps[index] && (index === 0 || !currentSteps[index + 1]);
+                const isCompleted = index > 0 && currentSteps[index - 1] && currentSteps[index];
+                
+                html += `
+                    <div class="step ${isActive ? 'active' : ''} ${isCompleted ? 'completed' : ''}">
+                        <div class="step-circle">${isCompleted ? '<i class="fas fa-check"></i>' : index + 1}</div>
+                        <div class="step-label">${name}</div>
+                    </div>
+                `;
+            });
+            html += '</div></div>';
+            
+            return html;
+        }
+        
+        // 获取操作按钮
+        function getActionButtons(claim) {
+            let buttons = '';
+            
+            // 所有状态都显示查看详情按钮
+            buttons += `
+                <button class="btn-action btn-outline" onclick="viewClaimDetail(${claim.itemId})">
+                    <i class="fas fa-eye"></i> 查看详情
+                </button>
+            `;
+            
+            // 根据状态显示其他按钮
+            switch(claim.status) {
+                case 'PENDING':
+                    buttons += `
+                        <button class="btn-action btn-outline" onclick="cancelClaim(${claim.id})">
+                            <i class="fas fa-undo"></i> 撤销申请
+                        </button>
+                    `;
+                    break;
+                case 'REJECTED':
+                    buttons += `
+                        <button class="btn-action btn-primary" onclick="resubmitClaim(${claim.id})">
+                            <i class="fas fa-redo"></i> 重新申请
+                        </button>
+                    `;
+                    break;
+                case 'APPROVED':
+                    buttons += `
+                        <button class="btn-action btn-primary" onclick="confirmComplete(${claim.id})">
+                            <i class="fas fa-handshake"></i> 确认完成
+                        </button>
+                    `;
+                    break;
+                case 'COMPLETED':
+                    buttons += `
+                        <button class="btn-action btn-outline" onclick="rateClaim(${claim.id})">
+                            <i class="fas fa-star"></i> 评价
+                        </button>
+                    `;
+                    break;
+            }
+            
+            return buttons;
+        }
+        
+        // 渲染分页
+        function renderPagination(data, currentPage) {
+            const totalPages = Math.ceil(data.total / data.size);
+            if (totalPages <= 1) {
+                $('#pagination').html('');
+                return;
+            }
+            
+            let html = '<ul class="pagination">';
+            
+            // 上一页
+            if (currentPage > 1) {
+                html += `<li class="page-item"><a class="page-link" href="#" onclick="loadClaims(${currentPage - 1}); return false;">上一页</a></li>`;
+            }
+            
+            // 页码
+            for (let i = 1; i <= totalPages; i++) {
+                if (i === currentPage) {
+                    html += `<li class="page-item active"><a class="page-link" href="#">${i}</a></li>`;
+                } else {
+                    html += `<li class="page-item"><a class="page-link" href="#" onclick="loadClaims(${i}); return false;">${i}</a></li>`;
+                }
+            }
+            
+            // 下一页
+            if (currentPage < totalPages) {
+                html += `<li class="page-item"><a class="page-link" href="#" onclick="loadClaims(${currentPage + 1}); return false;">下一页</a></li>`;
+            }
+            
+            html += '</ul>';
+            $('#pagination').html(html);
+        }
+        
+        // 工具函数
+        function formatDate(dateStr) {
+            if (!dateStr) return '未知';
+            const date = new Date(dateStr);
+            return date.toLocaleString('zh-CN', {
+                year: 'numeric',
+                month: '2-digit',
+                day: '2-digit',
+                hour: '2-digit',
+                minute: '2-digit'
+            });
+        }
+        
+        function escapeHtml(text) {
+            if (!text) return '';
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+        
+        function showError(message) {
+            $('#claimList').html(`
+                <div class="empty-state">
+                    <div class="empty-icon">
+                        <i class="fas fa-exclamation-triangle"></i>
+                    </div>
+                    <div class="empty-title">加载失败</div>
+                    <div class="empty-desc">${message}</div>
+                </div>
+            `);
+        }
+        
+        // 操作函数
+        function viewClaimDetail(itemId) {
+            window.location.href = '/item/' + itemId;
+        }
+        
+        function cancelClaim(claimId) {
+            if (!confirm('确定要撤销这个认领申请吗？')) return;
+            
+            fetch(`/claim/api/${claimId}/cancel`, { method: 'POST' })
+                .then(res => res.json())
+                .then(result => {
+                    if (result.code === 0 || result.code === 200) {
+                        alert('✓ 撤销成功');
+                        loadClaims(currentPage);
+                    } else {
+                        alert('✗ 撤销失败：' + result.message);
+                    }
+                });
+        }
+        
+        function resubmitClaim(claimId) {
+            // 获取认领记录详情，跳转到物品详情页重新申请
+            fetch(`/claim/api/${claimId}`)
+                .then(res => res.json())
+                .then(result => {
+                    if (result.code === 0 || result.code === 200) {
+                        const itemId = result.data.claim.itemId;
+                        if (itemId) {
+                            window.location.href = `/item/${itemId}`;
+                        } else {
+                            alert('✗ 物品信息不存在');
+                        }
+                    } else {
+                        alert('✗ 获取信息失败：' + result.message);
+                    }
+                })
+                .catch(err => {
+                    console.error('Error:', err);
+                    alert('✗ 请求失败');
+                });
+        }
+        
+        function confirmComplete(claimId) {
+            if (!confirm('确认已完成物品交接吗？')) return;
+            
+            fetch(`/claim/api/${claimId}/complete`, { method: 'POST' })
+                .then(res => res.json())
+                .then(result => {
+                    if (result.code === 0 || result.code === 200) {
+                        alert('✓ 确认成功，物品已归还！');
+                        loadClaims(currentPage);
+                    } else {
+                        alert('✗ 确认失败：' + result.message);
+                    }
+                });
+        }
+        
+        function rateClaim(claimId) {
+            alert('评价功能开发中...');
+        }
+    </script>
+</body>
+</html>

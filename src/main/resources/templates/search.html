@@ -1,0 +1,977 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>搜索 - 校园失物招领系统</title>
+    <link rel="stylesheet" href="/webjars/bootstrap/5.3.0/css/bootstrap.min.css">
+    <link rel="stylesheet" href="/webjars/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-color: #667eea;
+            --secondary-color: #764ba2;
+        }
+        
+        body {
+            background: #f0f2f5;
+            min-height: 100vh;
+            padding-bottom: 3rem;
+        }
+        
+        .navbar {
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%) !important;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+        
+        /* 搜索容器 - 整体布局 */
+        .search-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 2rem 1rem;
+        }
+        
+        /* 顶部搜索框区域 - 独立区域 */
+        .search-top-section {
+            background: #fff;
+            border-radius: 20px;
+            padding: 3rem 2.5rem;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+            margin-bottom: 2rem;
+        }
+        
+        .search-box-large {
+            position: relative;
+            margin-bottom: 1.5rem;
+        }
+        
+        .search-input-large {
+            width: 100%;
+            padding: 1.2rem 1.5rem;
+            padding-left: 3.5rem;
+            font-size: 1.1rem;
+            border: 2px solid #e9ecef;
+            border-radius: 50px;
+            transition: all 0.3s;
+            background: #f8f9fa;
+        }
+        
+        .search-input-large:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            background: #fff;
+            box-shadow: 0 0 0 4px rgba(102,126,234,0.1);
+        }
+        
+        .search-icon-large {
+            position: absolute;
+            left: 1.5rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #6c757d;
+            font-size: 1.2rem;
+        }
+        
+        .search-btn-large {
+            position: absolute;
+            right: 5px;
+            top: 5px;
+            bottom: 5px;
+            padding: 0 2.5rem;
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+            color: #fff;
+            border: none;
+            border-radius: 45px;
+            font-weight: 600;
+            font-size: 1.05rem;
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+        
+        .search-btn-large:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(102,126,234,0.4);
+        }
+        
+        /* 热门搜索标签 */
+        .hot-search-area {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            flex-wrap: wrap;
+            padding-top: 0.5rem;
+        }
+        
+        .hot-search-label {
+            font-size: 0.95rem;
+            color: #6c757d;
+            font-weight: 600;
+        }
+        
+        .hot-tag {
+            padding: 0.4rem 1.2rem;
+            background: #f8f9fa;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            color: #6c757d;
+            cursor: pointer;
+            transition: all 0.3s;
+            border: 1px solid transparent;
+        }
+        
+        .hot-tag:hover {
+            background: var(--primary-color);
+            color: #fff;
+            transform: translateY(-2px);
+            border-color: var(--primary-color);
+        }
+        
+        /* 主体内容：左侧筛选 + 右侧结果 */
+        .search-main-body {
+            display: grid;
+            grid-template-columns: 320px 1fr;
+            gap: 2rem;
+        }
+        
+        /* 左侧筛选栏 */
+        .filter-sidebar-card {
+            background: #fff;
+            border-radius: 20px;
+            padding: 2rem;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+            height: fit-content;
+            position: sticky;
+            top: 2rem;
+        }
+        
+        .filter-sidebar-title {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: #333;
+            margin-bottom: 1.8rem;
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+        }
+        
+        .filter-sidebar-title i {
+            color: var(--primary-color);
+        }
+        
+        .filter-item {
+            margin-bottom: 1.6rem;
+        }
+        
+        .filter-item-label {
+            display: block;
+            font-size: 0.95rem;
+            font-weight: 600;
+            color: #495057;
+            margin-bottom: 0.75rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .filter-item-label i {
+            color: var(--primary-color);
+            width: 18px;
+        }
+        
+        .filter-select-box {
+            width: 100%;
+            padding: 0.85rem;
+            border: 2px solid #dee2e6;
+            border-radius: 10px;
+            background: #fff;
+            font-size: 0.95rem;
+            transition: all 0.3s;
+        }
+        
+        .filter-select-box:focus {
+            outline: none;
+            border-color: var(--primary-color);
+        }
+        
+        .filter-input-box {
+            width: 100%;
+            padding: 0.85rem;
+            border: 2px solid #dee2e6;
+            border-radius: 10px;
+            font-size: 0.95rem;
+            transition: all 0.3s;
+        }
+        
+        .filter-input-box:focus {
+            outline: none;
+            border-color: var(--primary-color);
+        }
+        
+        .filter-btn-group {
+            display: flex;
+            gap: 0.75rem;
+            margin-top: 2.5rem;
+        }
+        
+        .filter-btn {
+            flex: 1;
+            padding: 0.85rem 1.5rem;
+            border-radius: 25px;
+            font-weight: 600;
+            font-size: 0.95rem;
+            transition: all 0.3s;
+            cursor: pointer;
+            border: none;
+        }
+        
+        .filter-btn-apply {
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+            color: #fff;
+        }
+        
+        .filter-btn-apply:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(102,126,234,0.4);
+        }
+        
+        .filter-btn-reset {
+            background: #fff;
+            color: #6c757d;
+            border: 2px solid #dee2e6;
+        }
+        
+        .filter-btn-reset:hover {
+            border-color: var(--primary-color);
+            color: var(--primary-color);
+        }
+        
+        /* 右侧搜索结果区域 */
+        .results-card {
+            background: #fff;
+            border-radius: 20px;
+            padding: 2.5rem;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+        }
+        
+        .results-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+            padding-bottom: 1.5rem;
+            border-bottom: 2px solid #e9ecef;
+        }
+        
+        .results-count {
+            font-size: 1.4rem;
+            font-weight: 700;
+            color: var(--primary-color);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .results-sort-group {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+        
+        .sort-label {
+            font-size: 0.95rem;
+            color: #6c757d;
+        }
+        
+        .sort-select {
+            padding: 0.5rem 1.2rem;
+            border: 2px solid #dee2e6;
+            border-radius: 20px;
+            background: #fff;
+            font-size: 0.9rem;
+            cursor: pointer;
+        }
+        
+        /* 结果网格 */
+        .results-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 1.5rem;
+        }
+        
+        .result-item {
+            background: #fff;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+            transition: all 0.3s;
+            cursor: pointer;
+            border: 2px solid transparent;
+        }
+        
+        .result-item:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+            border-color: var(--primary-color);
+        }
+        
+        .result-item-img {
+            width: 100%;
+            height: 200px;
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            position: relative;
+        }
+        
+        .result-item-img img {
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: cover;
+        }
+        
+        .result-item-placeholder {
+            font-size: 4rem;
+            color: #dee2e6;
+        }
+        
+        .item-type-badge {
+            position: absolute;
+            top: 1rem;
+            left: 1rem;
+            padding: 0.4rem 1rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            color: #fff;
+        }
+        
+        .item-type-badge.lost {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        }
+        
+        .item-type-badge.found {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+        }
+        
+        .urgent-badge {
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            background: linear-gradient(135deg, #ff6b6b 0%, #ee5a6f 100%);
+            color: #fff;
+            padding: 0.4rem 1rem;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            box-shadow: 0 4px 15px rgba(255,107,107,0.4);
+        }
+        
+        .result-item-body {
+            padding: 1.5rem;
+        }
+        
+        .result-item-title {
+            font-size: 1.15rem;
+            font-weight: 700;
+            color: #212529;
+            margin-bottom: 0.75rem;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+        }
+        
+        .result-item-meta {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 0.75rem;
+            font-size: 0.85rem;
+            color: #6c757d;
+        }
+        
+        .meta-item {
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+        }
+        
+        .meta-item i {
+            color: var(--primary-color);
+        }
+        
+        .result-item-desc {
+            font-size: 0.9rem;
+            color: #6c757d;
+            line-height: 1.6;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            margin-bottom: 1rem;
+        }
+        
+        .result-item-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-top: 1rem;
+            border-top: 1px solid #e9ecef;
+        }
+        
+        .result-item-time {
+            font-size: 0.85rem;
+            color: #999;
+        }
+        
+        .view-detail-btn {
+            padding: 0.5rem 1.5rem;
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+            color: #fff;
+            border: none;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+        
+        .view-detail-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 15px rgba(102,126,234,0.4);
+        }
+        
+        /* 空状态 */
+        .empty-results {
+            text-align: center;
+            padding: 4rem 2rem;
+            grid-column: 1 / -1;
+        }
+        
+        .empty-results i {
+            font-size: 5rem;
+            color: var(--primary-color);
+            opacity: 0.3;
+            margin-bottom: 1.5rem;
+        }
+        
+        .empty-results h4 {
+            font-size: 1.5rem;
+            color: #6c757d;
+            margin-bottom: 1rem;
+        }
+        
+        .empty-results p {
+            color: #999;
+            font-size: 1rem;
+        }
+        
+        /* 分页 */
+        .pagination-area {
+            display: flex;
+            justify-content: center;
+            margin-top: 2.5rem;
+        }
+        
+        .pagination .page-item .page-link {
+            border: none;
+            color: #6c757d;
+            margin: 0 0.3rem;
+            padding: 0.75rem 1.25rem;
+            border-radius: 10px;
+            transition: all 0.3s;
+        }
+        
+        .pagination .page-item.active .page-link {
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+            color: #fff;
+        }
+        
+        .pagination .page-item:not(.active) .page-link:hover {
+            background: #f8f9fa;
+            color: var(--primary-color);
+        }
+        
+        /* 加载状态 */
+        .loading-results {
+            text-align: center;
+            padding: 3rem;
+            grid-column: 1 / -1;
+        }
+        
+        .loading-results i {
+            font-size: 3rem;
+            color: var(--primary-color);
+            margin-bottom: 1rem;
+        }
+    </style>
+</head>
+<body>
+    <!-- 导航栏 -->
+    <nav class="navbar navbar-expand-lg navbar-dark">
+        <div class="container-fluid">
+            <a class="navbar-brand fw-bold" href="/">
+                <i class="fas fa-search-location"></i> 校园失物招领系统
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarMenu">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarMenu">
+                <ul class="navbar-nav me-auto" id="navbarMenu">
+                    <!-- 动态加载 -->
+                </ul>
+                <div class="d-flex" id="userMenu">
+                    <!-- 动态加载 -->
+                </div>
+            </div>
+        </div>
+    </nav>
+    
+    <!-- 搜索容器 -->
+    <div class="search-container">
+        <!-- 顶部搜索框区域 -->
+        <div class="search-top-section">
+            <div class="search-box-large">
+                <i class="fas fa-search search-icon-large"></i>
+                <input type="text" class="search-input-large" id="keywordInput" 
+                       placeholder="搜索物品名称、描述、标签..." 
+                       onkeypress="if(event.keyCode===13) performSearch()">
+                <button class="search-btn-large" onclick="performSearch()">
+                    <i class="fas fa-search"></i> 搜索
+                </button>
+            </div>
+            
+            <!-- 热门搜索 -->
+            <div class="hot-search-area">
+                <span class="hot-search-label"><i class="fas fa-fire"></i> 热门搜索：</span>
+                <span class="hot-tag" onclick="searchByTag('手机')">📱 手机</span>
+                <span class="hot-tag" onclick="searchByTag('电脑')">💻 电脑</span>
+                <span class="hot-tag" onclick="searchByTag('钥匙')">🔑 钥匙</span>
+                <span class="hot-tag" onclick="searchByTag('钱包')">👛 钱包</span>
+                <span class="hot-tag" onclick="searchByTag('学生证')">📇 学生证</span>
+                <span class="hot-tag" onclick="searchByTag('水杯')">🥤 水杯</span>
+                <span class="hot-tag" onclick="searchByTag('书包')">🎒 书包</span>
+                <span class="hot-tag" onclick="searchByTag('眼镜')">👓 眼镜</span>
+            </div>
+            
+            <!-- 搜索历史 -->
+            <div class="search-history-area" id="searchHistoryArea" style="display: none;">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <span class="hot-search-label"><i class="fas fa-history"></i> 搜索历史：</span>
+                    <a href="javascript:clearSearchHistory()" class="clear-history-btn" style="font-size: 0.85rem; color: #999; cursor: pointer;">
+                        <i class="fas fa-trash"></i> 清空
+                    </a>
+                </div>
+                <div id="searchHistoryList"></div>
+            </div>
+        </div>
+        
+        <!-- 主体内容：左侧筛选 + 右侧结果 -->
+        <div class="search-main-body">
+            <!-- 左侧筛选栏 -->
+            <div class="filter-sidebar-card">
+                <h3 class="filter-sidebar-title">
+                    <i class="fas fa-filter"></i> 高级筛选
+                </h3>
+                
+                <div class="filter-item">
+                    <label class="filter-item-label"><i class="fas fa-list"></i> 物品类型</label>
+                    <select class="filter-select-box" id="typeFilter">
+                        <option value="">全部</option>
+                        <option value="LOST">失物</option>
+                        <option value="FOUND">招领</option>
+                    </select>
+                </div>
+                
+                <div class="filter-item">
+                    <label class="filter-item-label"><i class="fas fa-folder"></i> 物品类别</label>
+                    <select class="filter-select-box" id="categoryFilter">
+                        <option value="">全部</option>
+                        <!-- 动态加载 -->
+                    </select>
+                </div>
+                
+                <div class="filter-item">
+                    <label class="filter-item-label"><i class="fas fa-map-marker-alt"></i> 地点</label>
+                    <input type="text" class="filter-input-box" id="locationFilter" placeholder="输入地点关键词">
+                </div>
+                
+                <div class="filter-item">
+                    <label class="filter-item-label"><i class="fas fa-sort"></i> 排序方式</label>
+                    <select class="filter-select-box" id="sortFilter">
+                        <option value="time">按时间倒序</option>
+                        <option value="views">按浏览量</option>
+                        <option value="urgent">紧急优先</option>
+                    </select>
+                </div>
+                
+                <div class="filter-btn-group">
+                    <button class="filter-btn filter-btn-apply" onclick="performSearch()">
+                        <i class="fas fa-check"></i> 应用
+                    </button>
+                    <button class="filter-btn filter-btn-reset" onclick="resetFilters()">
+                        <i class="fas fa-redo"></i> 重置
+                    </button>
+                </div>
+            </div>
+            
+            <!-- 右侧搜索结果 -->
+            <div class="results-card">
+                <div class="results-bar">
+                    <div class="results-count" id="resultsCount">
+                        <i class="fas fa-box"></i> <span>0</span> 个结果
+                    </div>
+                    <div class="results-sort-group">
+                        <span class="sort-label">排序:</span>
+                        <select class="sort-select" id="sortSelect" onchange="performSearch()">
+                            <option value="time">最新发布</option>
+                            <option value="views">最多浏览</option>
+                            <option value="urgent">紧急优先</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div class="results-grid" id="resultsGrid">
+                    <!-- 动态加载结果 -->
+                </div>
+                
+                <!-- 分页 -->
+                <div class="pagination-area" id="pagination"></div>
+            </div>
+        </div>
+    </div>
+    
+    <script src="/webjars/jquery/3.7.0/jquery.min.js"></script>
+    <script src="/webjars/bootstrap/5.3.0/js/bootstrap.bundle.min.js"></script>
+    <script>
+        let currentPage = 1;
+        let totalPages = 1;
+        
+        $(document).ready(function() {
+            checkLogin();
+            loadCategories();
+            performSearch();
+        });
+        
+        // 检查登录状态
+        async function checkLogin() {
+            try {
+                const response = await fetch('/user/api/info');
+                const result = await response.json();
+                console.log('用户信息 API 返回:', result);
+                
+                if (result.code !== 0 && result.code !== 200) {
+                    $('#navbarMenu').html(`
+                        <li class="nav-item"><a class="nav-link" href="/"><i class="fas fa-home"></i> 首页</a></li>
+                        <li class="nav-item"><a class="nav-link" href="/search"><i class="fas fa-search"></i> 搜索</a></li>
+                        <li class="nav-item"><a class="nav-link" href="/login"><i class="fas fa-sign-in-alt"></i> 登录</a></li>
+                        <li class="nav-item"><a class="nav-link" href="/register"><i class="fas fa-user-plus"></i> 注册</a></li>
+                    `);
+                } else {
+                    const user = result.data;
+                    console.log('用户数据对象:', user);
+                    // UserDTO 返回的是 name 字段，不是 username
+                    const userName = user.name || '用户';
+                    console.log('显示的用户名:', userName);
+                    
+                    $('#userMenu').html(`
+                        <div class="dropdown">
+                            <button class="btn btn-light dropdown-toggle" type="button" data-bs-toggle="dropdown">
+                                <i class="fas fa-user-circle"></i> ${userName}
+                            </button>
+                            <ul class="dropdown-menu dropdown-menu-end">
+                                <li><a class="dropdown-item" href="/profile"><i class="fas fa-user"></i> 个人中心</a></li>
+                                <li><a class="dropdown-item" href="/publish"><i class="fas fa-plus-circle"></i> 发布物品</a></li>
+                                <li><hr class="dropdown-divider"></li>
+                                <li><a class="dropdown-item" href="#" id="logoutBtn"><i class="fas fa-sign-out-alt"></i> 退出登录</a></li>
+                            </ul>
+                        </div>
+                    `);
+                    $('#logoutBtn').click(async function() {
+                        if (!confirm('确定要退出登录吗？')) return;
+                        await fetch('/user/api/logout', { method: 'POST' });
+                        window.location.href = '/';
+                    });
+                }
+            } catch (error) {
+                console.error('检查登录状态失败:', error);
+            }
+        }
+        
+        // 加载类别
+        async function loadCategories() {
+            try {
+                const response = await fetch('/category/api/all');
+                const result = await response.json();
+                if (result.code === 0 || result.code === 200) {
+                    let options = '<option value="">全部</option>';
+                    result.data.forEach(cat => {
+                        options += `<option value="${cat.id}">${cat.name}</option>`;
+                    });
+                    $('#categoryFilter').html(options);
+                }
+            } catch (error) {
+                console.error('加载类别失败:', error);
+            }
+        }
+        
+        // 执行搜索
+        async function performSearch() {
+            currentPage = 1;
+            // 保存搜索历史
+            const keyword = $('#keywordInput').val().trim();
+            if (keyword) {
+                saveSearchHistory(keyword);
+            }
+            await loadResults();
+        }
+        
+        // 加载结果
+        async function loadResults() {
+            const keyword = $('#keywordInput').val().trim();
+            const type = $('#typeFilter').val();
+            const categoryId = $('#categoryFilter').val();
+            const location = $('#locationFilter').val().trim();
+            const sort = $('#sortSelect').val();
+            
+            // 构建搜索 URL，注意空字符串的处理
+            let url = `/item/api/search?keyword=${encodeURIComponent(keyword || '')}`;
+            if (type) url += `&type=${type}`;
+            if (categoryId) url += `&categoryId=${categoryId}`;
+            if (location) url += `&location=${encodeURIComponent(location)}`;
+            url += `&sort=${sort || 'time'}`;
+            url += `&page=${currentPage}`;
+            url += `&size=12`;
+            
+            console.log('搜索 URL:', url);
+            
+            try {
+                $('#resultsGrid').html(`
+                    <div class="loading-results">
+                        <i class="fas fa-spinner fa-spin"></i>
+                        <p>加载中...</p>
+                    </div>
+                `);
+                
+                const response = await fetch(url);
+                const result = await response.json();
+                
+                console.log('搜索结果:', result);
+                
+                if (result.code === 0 || result.code === 200) {
+                    displayResults(result.data);
+                } else {
+                    showError('加载失败：' + (result.msg || result.message || ''));
+                }
+            } catch (error) {
+                console.error('搜索失败:', error);
+                showError('网络错误');
+            }
+        }
+        
+        // 显示结果
+        function displayResults(data) {
+            totalPages = Math.ceil(data.total / data.pageSize);
+            $('#resultsCount span').text(data.total);
+            
+            if (data.list.length === 0) {
+                $('#resultsGrid').html(`
+                    <div class="empty-results">
+                        <i class="fas fa-inbox"></i>
+                        <h4>暂无搜索结果</h4>
+                        <p>换个关键词试试吧</p>
+                    </div>
+                `);
+                $('#pagination').html('');
+                return;
+            }
+            
+            let html = '';
+            data.list.forEach(item => {
+                const typeText = item.type === 'LOST' ? '失物' : '招领';
+                const typeClass = item.type.toLowerCase();
+                const timeAgo = formatTimeAgo(item.createdTime);
+                // 获取第一张图片
+                const imageUrl = item.images && item.images.length > 0 ? item.images[0] : null;
+                // 关键词高亮
+                const keyword = $('#keywordInput').val().trim();
+                const highlightedTitle = keyword ? highlightKeyword(item.title, keyword) : item.title;
+                const highlightedDesc = keyword ? highlightKeyword(item.description || '暂无描述', keyword) : (item.description || '暂无描述');
+                
+                html += `
+                    <div class="result-item" onclick="location.href='/item/${item.id}'">
+                        <div class="result-item-img">
+                            ${imageUrl ? 
+                                `<img src="${imageUrl}" alt="${item.title}">` :
+                                '<i class="fas fa-box result-item-placeholder"></i>'
+                            }
+                            <span class="item-type-badge ${typeClass}">${typeText}</span>
+                            ${item.isUrgent ? '<span class="urgent-badge"><i class="fas fa-exclamation"></i> 紧急</span>' : ''}
+                        </div>
+                        <div class="result-item-body">
+                            <h3 class="result-item-title">${highlightedTitle}</h3>
+                            <div class="result-item-meta">
+                                <span class="meta-item">
+                                    <i class="fas fa-map-marker-alt"></i>
+                                    ${item.location || '未知'}
+                                </span>
+                                <span class="meta-item">
+                                    <i class="fas fa-eye"></i>
+                                    ${item.viewCount || 0}
+                                </span>
+                            </div>
+                            <p class="result-item-desc">${highlightedDesc}</p>
+                            <div class="result-item-footer">
+                                <span class="result-item-time">${timeAgo}</span>
+                                <button class="view-detail-btn">查看详情</button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+            
+            $('#resultsGrid').html(html);
+            renderPagination();
+        }
+        
+        // 关键词高亮
+        function highlightKeyword(text, keyword) {
+            if (!keyword || !text) return text;
+            const regex = new RegExp(`(${escapeRegExp(keyword)})`, 'gi');
+            return text.replace(regex, '<mark class="keyword-highlight">$1</mark>');
+        }
+        
+        // 转义正则表达式特殊字符
+        function escapeRegExp(string) {
+            return string.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        }
+        
+        // 渲染分页
+        function renderPagination() {
+            if (totalPages <= 1) {
+                $('#pagination').html('');
+                return;
+            }
+            
+            let html = '<nav><ul class="pagination">';
+            
+            // 上一页
+            if (currentPage > 1) {
+                html += `<li class="page-item"><a class="page-link" href="javascript:goToPage(${currentPage - 1})">上一页</a></li>`;
+            }
+            
+            // 页码
+            for (let i = 1; i <= totalPages; i++) {
+                if (i === 1 || i === totalPages || (i >= currentPage - 2 && i <= currentPage + 2)) {
+                    html += `<li class="page-item ${i === currentPage ? 'active' : ''}">
+                        <a class="page-link" href="javascript:goToPage(${i})">${i}</a>
+                    </li>`;
+                } else if (i === currentPage - 3 || i === currentPage + 3) {
+                    html += '<li class="page-item disabled"><span class="page-link">...</span></li>';
+                }
+            }
+            
+            // 下一页
+            if (currentPage < totalPages) {
+                html += `<li class="page-item"><a class="page-link" href="javascript:goToPage(${currentPage + 1})">下一页</a></li>`;
+            }
+            
+            html += '</ul></nav>';
+            $('#pagination').html(html);
+        }
+        
+        // 跳转页码
+        function goToPage(page) {
+            currentPage = page;
+            loadResults();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+        
+        // 重置筛选
+        function resetFilters() {
+            $('#keywordInput').val('');
+            $('#typeFilter').val('');
+            $('#categoryFilter').val('');
+            $('#locationFilter').val('');
+            $('#sortFilter').val('time');
+            $('#sortSelect').val('time');
+            performSearch();
+        }
+        
+        // 按热门标签搜索
+        function searchByTag(tag) {
+            $('#keywordInput').val(tag);
+            performSearch();
+        }
+        
+        // 格式化时间
+        function formatTimeAgo(dateStr) {
+            if (!dateStr) return '';
+            const date = new Date(dateStr);
+            const now = new Date();
+            const diff = now - date;
+            
+            const minutes = Math.floor(diff / 60000);
+            const hours = Math.floor(diff / 3600000);
+            const days = Math.floor(diff / 86400000);
+            
+            if (minutes < 1) return '刚刚';
+            if (minutes < 60) return minutes + '分钟前';
+            if (hours < 24) return hours + '小时前';
+            if (days < 30) return days + '天前';
+            
+            return date.toLocaleDateString('zh-CN');
+        }
+        
+        // 显示错误
+        function showError(message) {
+            $('#resultsGrid').html(`
+                <div class="empty-results">
+                    <i class="fas fa-exclamation-triangle"></i>
+                    <h4>${message}</h4>
+                    <p>请稍后重试</p>
+                </div>
+            `);
+        }
+        
+        // 搜索历史功能
+        function saveSearchHistory(keyword) {
+            let history = JSON.parse(localStorage.getItem('searchHistory') || '[]');
+            // 移除已存在的记录
+            history = history.filter(k => k !== keyword);
+            // 添加到开头
+            history.unshift(keyword);
+            // 只保留最近 10 条
+            history = history.slice(0, 10);
+            localStorage.setItem('searchHistory', JSON.stringify(history));
+            loadSearchHistory();
+        }
+        
+        function loadSearchHistory() {
+            const history = JSON.parse(localStorage.getItem('searchHistory') || '[]');
+            if (history.length > 0) {
+                let html = '';
+                history.forEach(keyword => {
+                    html += `<span class="hot-tag" onclick="searchByHistory('${keyword}')">${keyword}</span>`;
+                });
+                $('#searchHistoryList').html(html);
+                $('#searchHistoryArea').show();
+            } else {
+                $('#searchHistoryArea').hide();
+            }
+        }
+        
+        function searchByHistory(keyword) {
+            $('#keywordInput').val(keyword);
+            performSearch();
+        }
+        
+        function clearSearchHistory() {
+            localStorage.removeItem('searchHistory');
+            loadSearchHistory();
+        }
+    </script>
+</body>
+</html>

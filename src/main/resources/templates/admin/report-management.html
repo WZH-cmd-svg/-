@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>举报处理 - 后台管理</title>
+    <link rel="stylesheet" th:href="@{/webjars/bootstrap/css/bootstrap.min.css}">
+    <link rel="stylesheet" th:href="@{/webjars/font-awesome/css/all.min.css}">
+    <style>
+        :root { --primary-color: #1890ff; --sidebar-bg: #001529; --header-bg: #001529; --content-bg: #f0f2f5; --sidebar-width: 250px; --header-height: 60px; }
+        body { font-family: 'Microsoft YaHei', Arial, sans-serif; background: var(--content-bg); min-height: 100vh; margin: 0; }
+        .admin-wrapper { display: flex; flex-direction: column; min-height: 100vh; }
+        .admin-header { background: var(--header-bg); height: var(--header-height); display: flex; align-items: center; justify-content: space-between; padding: 0 24px; box-shadow: 0 2px 8px rgba(0,0,0,0.15); position: fixed; top: 0; left: 0; right: 0; z-index: 1000; }
+        .header-left { display: flex; align-items: center; gap: 20px; }
+        .logo { color: white; font-size: 1.5rem; font-weight: bold; text-decoration: none; display: flex; align-items: center; gap: 10px; }
+        .header-right { display: flex; align-items: center; gap: 20px; }
+        .header-btn { color: rgba(255,255,255,0.85); text-decoration: none; padding: 8px 16px; border-radius: 4px; transition: all 0.3s; display: flex; align-items: center; gap: 8px; }
+        .header-btn:hover { color: white; background: rgba(255,255,255,0.1); }
+        .notification-icon { position: relative; }
+        .notification-badge { position: absolute; top: -5px; right: -5px; background: #ff4d4f; color: white; border-radius: 10px; padding: 2px 6px; font-size: 0.7rem; }
+        .user-avatar { width: 32px; height: 32px; border-radius: 50%; background: #1890ff; color: white; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+        .admin-body { display: flex; margin-top: var(--header-height); min-height: calc(100vh - var(--header-height)); }
+        .admin-sidebar { width: var(--sidebar-width); background: var(--sidebar-bg); box-shadow: 2px 0 8px rgba(0,0,0,0.15); position: fixed; left: 0; top: var(--header-height); bottom: 0; overflow-y: auto; z-index: 999; }
+        .sidebar-menu { list-style: none; padding: 0; margin: 0; }
+        .sidebar-menu li a { display: block; padding: 15px 24px; color: rgba(255,255,255,0.65); text-decoration: none; transition: all 0.3s; font-size: 14px; }
+        .sidebar-menu li a:hover { color: white; background: rgba(255,255,255,0.08); }
+        .sidebar-menu li a.active { background: #1890ff; color: white; }
+        .sidebar-menu li a i { margin-right: 10px; width: 20px; text-align: center; }
+        .admin-content { flex: 1; margin-left: var(--sidebar-width); padding: 24px; }
+        .breadcrumb { background: transparent; padding: 0; margin-bottom: 24px; font-size: 14px; }
+        .breadcrumb-item a { color: #666; text-decoration: none; }
+        .breadcrumb-item.active { color: #999; }
+        .content-card { background: white; border-radius: 15px; padding: 24px; box-shadow: 0 1px 4px rgba(0,0,0,0.1); margin-bottom: 24px; }
+        .content-card h4 { color: #333; margin-bottom: 20px; font-weight: 600; }
+        .table thead { background: #f5f7fa; }
+        .table thead th { border: none; padding: 15px; color: #333; font-weight: 600; }
+        .table tbody tr { transition: all 0.3s; }
+        .table tbody tr:hover { background: #f5f7fa; }
+        .badge { padding: 5px 10px; border-radius: 12px; font-size: 12px; }
+        @media (max-width: 768px) { .admin-sidebar { width: 0; overflow: hidden; } .admin-content { margin-left: 0; } .mobile-menu-btn { display: block; } }
+        .mobile-menu-btn { display: none; background: none; border: none; color: white; font-size: 1.5rem; cursor: pointer; }
+    </style>
+</head>
+<body>
+    <div class="admin-wrapper">
+        <header class="admin-header">
+            <div class="header-left">
+                <button class="mobile-menu-btn" onclick="toggleSidebar()"><i class="fas fa-bars"></i></button>
+                <a href="/admin" class="logo"><i class="fas fa-box"></i><span>后台管理系统</span></a>
+            </div>
+            <div class="header-right">
+                <a href="/" class="header-btn"><i class="fas fa-home"></i><span>返回前台</span></a>
+                <a href="/admin/messages" class="header-btn notification-icon"><i class="fas fa-bell"></i><span class="notification-badge">3</span></a>
+                <div class="user-avatar" title="管理员"><i class="fas fa-user"></i></div>
+            </div>
+        </header>
+        <div class="admin-body">
+            <nav class="admin-sidebar">
+                <ul class="sidebar-menu">
+                    <li><a href="/admin"><i class="fas fa-tachometer-alt"></i><span>Dashboard</span></a></li>
+                    <li><a href="/admin/users"><i class="fas fa-users"></i><span>用户管理</span></a></li>
+                    <li><a href="/admin/item-management"><i class="fas fa-box-open"></i><span>物品管理</span></a></li>
+                    <li><a href="/admin/categories"><i class="fas fa-tags"></i><span>分类标签管理</span></a></li>
+                    <li><a href="/admin/reports" class="active"><i class="fas fa-exclamation-triangle"></i><span>举报处理</span></a></li>
+                    <li><a href="/admin/statistics"><i class="fas fa-chart-line"></i><span>数据统计</span></a></li>
+                    <li><a href="/admin/settings"><i class="fas fa-cog"></i><span>系统设置</span></a></li>
+                </ul>
+            </nav>
+            <div class="admin-content">
+                <nav aria-label="breadcrumb" class="breadcrumb">
+                    <ol class="breadcrumb">
+                        <li class="breadcrumb-item"><a href="/admin">首页</a></li>
+                        <li class="breadcrumb-item active">举报处理</li>
+                    </ol>
+                </nav>
+                
+                <!-- 统计卡片区 -->
+                <div class="row mb-3">
+                    <div class="col-md-3">
+                        <div class="card" style="background: linear-gradient(135deg, #faad14, #ffc53d); color: white; border-radius: 15px; padding: 20px;">
+                            <h5><i class="fas fa-exclamation-circle"></i> 待处理</h5>
+                            <h2 id="pendingCount">0</h2>
+                            <p>待处理举报</p>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="card" style="background: linear-gradient(135deg, #1890ff, #40a9ff); color: white; border-radius: 15px; padding: 20px;">
+                            <h5><i class="fas fa-tasks"></i> 处理中</h5>
+                            <h2 id="processingCount">0</h2>
+                            <p>处理中举报</p>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="card" style="background: linear-gradient(135deg, #52c41a, #73d13d); color: white; border-radius: 15px; padding: 20px;">
+                            <h5><i class="fas fa-check-circle"></i> 已解决</h5>
+                            <h2 id="resolvedCount">0</h2>
+                            <p>已解决举报</p>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="card" style="background: linear-gradient(135deg, #8c8c8c, #bfbfbf); color: white; border-radius: 15px; padding: 20px;">
+                            <h5><i class="fas fa-times-circle"></i> 已驳回</h5>
+                            <h2 id="rejectedCount">0</h2>
+                            <p>已驳回举报</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="content-card">
+                    <h4><i class="fas fa-exclamation-triangle"></i> 举报列表</h4>
+                    <div class="row mb-3">
+                        <div class="col-md-3">
+                            <select id="typeFilter" class="form-control">
+                                <option value="">全部类型</option>
+                                <option value="FALSE_INFO">虚假信息</option>
+                                <option value="DUPLICATE">重复发布</option>
+                                <option value="VIOLATION">违规内容</option>
+                                <option value="UNCIVILIZED">不文明行为</option>
+                                <option value="OTHER">其他问题</option>
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <select id="statusFilter" class="form-control">
+                                <option value="">全部状态</option>
+                                <option value="PENDING">待处理</option>
+                                <option value="PROCESSING">处理中</option>
+                                <option value="RESOLVED">已解决</option>
+                                <option value="REJECTED">已驳回</option>
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <button class="btn btn-primary btn-block" onclick="searchReports()"><i class="fas fa-search"></i> 搜索</button>
+                        </div>
+                        <div class="col-md-2">
+                            <button class="btn btn-success btn-block" onclick="loadReports(1)"><i class="fas fa-sync"></i> 刷新</button>
+                        </div>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>举报类型</th>
+                                    <th>被举报物品</th>
+                                    <th>被举报人</th>
+                                    <th>举报人</th>
+                                    <th>举报说明</th>
+                                    <th>提交时间</th>
+                                    <th>状态</th>
+                                    <th>操作</th>
+                                </tr>
+                            </thead>
+                            <tbody id="reportTableBody">
+                                <tr><td colspan="9" class="text-center text-muted">加载中...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <nav><ul class="pagination justify-content-center" id="pagination"></ul></nav>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="modal fade" id="processReportModal">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">处理举报</h5>
+                    <button type="button" class="close" data-dismiss="modal"><span>&times;</span></button>
+                </div>
+                <div class="modal-body">
+                    <input type="hidden" id="reportId">
+                    <div class="alert alert-info">
+                        <h6><i class="fas fa-info-circle"></i> 举报详情</h6>
+                        <p><strong>举报类型:</strong> <span id="reportType"></span></p>
+                        <p><strong>被举报物品:</strong> <span id="reportedItem"></span> <button class="btn btn-sm btn-info" onclick="viewReportedItem()" style="margin-left: 10px;"><i class="fas fa-eye"></i> 查看物品详情</button></p>
+                        <p><strong>被举报人:</strong> <span id="reportedUser"></span></p>
+                        <p><strong>举报人:</strong> <span id="reporter"></span></p>
+                        <p><strong>举报说明:</strong></p>
+                        <p id="reportDescription" class="text-muted"></p>
+                        <div id="itemDetailSection" style="display: none; margin-top: 20px; border-top: 2px solid #17a2b8; padding-top: 15px;">
+                            <h6><i class="fas fa-box"></i> 被举报物品详情</h6>
+                            <div id="itemDetailContent" class="bg-light p-3 rounded"></div>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>处理结果</label>
+                        <select id="processResult" class="form-control" onchange="toggleProcessFields()">
+                            <option value="VALID">情况属实</option>
+                            <option value="INVALID">不属实，驳回</option>
+                        </select>
+                    </div>
+                    <div id="validFields">
+                        <div class="form-group">
+                            <label>处理措施</label>
+                            <select id="actionType" class="form-control">
+                                <option value="WARNING">警告</option>
+                                <option value="REMOVE_ITEM">下架物品</option>
+                                <option value="BAN_USER">封禁账号</option>
+                                <option value="MULTIPLE">多项处理</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>处理说明</label>
+                            <textarea id="processNote" class="form-control" rows="3"></textarea>
+                        </div>
+                    </div>
+                    <div id="invalidFields" style="display: none;">
+                        <div class="form-group">
+                            <label>驳回理由</label>
+                            <textarea id="rejectReason" class="form-control" rows="3"></textarea>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-dismiss="modal">取消</button>
+                    <button type="button" class="btn btn-primary" onclick="confirmProcessReport()">确认处理</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    <script th:src="@{/webjars/jquery/jquery.min.js}"></script>
+    <script th:src="@{/webjars/bootstrap/js/bootstrap.bundle.min.js}"></script>
+    <script>
+        let currentPage = 1;
+        $(document).ready(function() { 
+            loadReports(1); 
+            loadReportStatistics();
+        });
+        function toggleSidebar() { const sidebar = document.querySelector('.admin-sidebar'); sidebar.style.width = sidebar.style.width === '0px' ? '250px' : '0px'; }
+        
+        // 加载统计数据
+        function loadReportStatistics() {
+            $.ajax({ 
+                url: '/admin/api/report/statistics', 
+                method: 'GET', 
+                success: function(response) {
+                    const isSuccess = response.code === 200 || response.code === 'success' || response.message === 'success';
+                    if (isSuccess && response.data) {
+                        const data = response.data;
+                        $('#pendingCount').text(data.pending || 0);
+                        $('#processingCount').text(data.processing || 0);
+                        $('#resolvedCount').text(data.resolved || 0);
+                        $('#rejectedCount').text(data.rejected || 0);
+                    }
+                },
+                error: function(err) { 
+                    console.error('加载统计数据失败:', err); 
+                } 
+            });
+        }
+        
+        function loadReports(page) {
+            const type = $('#typeFilter').val(); const status = $('#statusFilter').val();
+            $.ajax({ url: '/admin/api/report/list', method: 'GET', data: { page: page - 1, size: 10, type, status }, success: function(response) {
+                const isSuccess = response.code === 200 || response.code === 'success' || response.message === 'success';
+                if (isSuccess && response.data) {
+                    const data = response.data; const reports = data.content || data.list || [];
+                    renderReportTable(reports); renderPagination(data);
+                    currentPage = (data.number !== undefined ? data.number : (data.pageNum || 0)) + 1;
+                } else { $('#reportTableBody').html('<tr><td colspan="9" class="text-center text-muted">暂无数据</td></tr>'); }
+            }, error: function(err) { console.error(err); $('#reportTableBody').html('<tr><td colspan="9" class="text-center text-danger">加载失败</td></tr>'); } });
+        }
+        function renderReportTable(reports) {
+            let html = '';
+            if (reports && reports.length > 0) {
+                reports.forEach(report => {
+                    const statusBadge = report.status === 'PENDING' ? '<span class="badge badge-warning">待处理</span>' : report.status === 'PROCESSING' ? '<span class="badge badge-info">处理中</span>' : report.status === 'RESOLVED' ? '<span class="badge badge-success">已解决</span>' : '<span class="badge badge-secondary">已驳回</span>';
+                    html += `<tr><td>${report.id}</td><td>${report.type || '-'}</td><td>${report.itemId || '-'}</td><td>${report.reportedUserId || '-'}</td><td>${report.reporterId || '-'}</td><td>${report.description || '-'}</td><td>${new Date(report.createdTime).toLocaleDateString()}</td><td>${statusBadge}</td><td><button class="btn btn-sm btn-primary" onclick="openProcessModal(${report.id})"><i class="fas fa-check"></i> 处理</button></td></tr>`;
+                });
+            } else { html = '<tr><td colspan="9" class="text-center text-muted">暂无数据</td></tr>'; }
+            $('#reportTableBody').html(html);
+        }
+        function renderPagination(data) {
+            const pageNum = data.number !== undefined ? data.number : (data.pageNum || 0);
+            let html = `<li class="page-item ${pageNum === 0 ? 'disabled' : ''}"><a class="page-link" href="#" onclick="loadReports(${pageNum}); return false;">上一页</a></li>`;
+            for (let i = 1; i <= data.totalPages; i++) { html += `<li class="page-item ${i === pageNum + 1 ? 'active' : ''}"><a class="page-link" href="#" onclick="loadReports(${i}); return false;">${i}</a></li>`; }
+            html += `<li class="page-item ${pageNum === data.totalPages - 1 ? 'disabled' : ''}"><a class="page-link" href="#" onclick="loadReports(${pageNum + 2}); return false;">下一页</a></li>`;
+            $('#pagination').html(html);
+        }
+        function searchReports() { loadReports(1); }
+        function openProcessModal(id) {
+            // 先加载举报详情
+            $.ajax({
+                url: '/admin/api/report/' + id,
+                method: 'GET',
+                success: function(response) {
+                    if (response.code === 200 || response.code === 'success') {
+                        const report = response.data;
+                        $('#reportId').val(id);
+                        $('#reportType').text(report.type || '-');
+                        $('#reportedItem').text('物品 ID: ' + (report.itemId || '-'));
+                        $('#reportedUser').text('用户 ID: ' + (report.reportedUserId || '-'));
+                        $('#reporter').text('用户 ID: ' + (report.reporterId || '-'));
+                        $('#reportDescription').text(report.description || '无');
+                        
+                        // 保存物品 ID 用于查看详情
+                        $('#reportedItem').data('item-id', report.itemId);
+                        
+                        // 隐藏物品详情区域
+                        $('#itemDetailSection').hide();
+                        
+                        $('#processReportModal').modal('show');
+                    }
+                },
+                error: function(err) {
+                    console.error('加载举报详情失败:', err);
+                    $('#reportId').val(id);
+                    $('#processReportModal').modal('show');
+                }
+            });
+        }
+        
+        // 查看被举报物品详情
+        function viewReportedItem() {
+            const itemId = $('#reportedItem').data('item-id');
+            if (!itemId) {
+                alert('物品 ID 不存在');
+                return;
+            }
+            
+            $('#itemDetailSection').show();
+            $('#itemDetailContent').html('<div class="text-center"><i class="fas fa-spinner fa-spin"></i> 加载中...</div>');
+            
+            $.ajax({
+                url: '/item/api/' + itemId,
+                method: 'GET',
+                success: function(response) {
+                    if (response.code === 200 || response.code === 'success') {
+                        const item = response.data;
+                        const images = item.images || [];
+                        const imageHtml = images.length > 0 ? `<img src="${images[0]}" class="img-thumbnail" style="max-width: 200px; max-height: 150px;">` : '<div class="text-muted">无图片</div>';
+                        
+                        $('#itemDetailContent').html(`
+                            <div class="row">
+                                <div class="col-md-4">${imageHtml}</div>
+                                <div class="col-md-8">
+                                    <h6><strong>物品名称:</strong></h6>
+                                    <p>${item.title || '-'}</p>
+                                    <h6><strong>类型:</strong></h6>
+                                    <p>${item.type === 'LOST' ? '失物' : '招领'}</p>
+                                    <h6><strong>地点:</strong></h6>
+                                    <p>${item.location || '-'}</p>
+                                    <h6><strong>描述:</strong></h6>
+                                    <p>${item.description || '-'}</p>
+                                    <h6><strong>发布时间:</strong></h6>
+                                    <p>${new Date(item.createdTime).toLocaleString()}</p>
+                                </div>
+                            </div>
+                        `);
+                    } else {
+                        $('#itemDetailContent').html('<div class="text-danger">加载物品详情失败</div>');
+                    }
+                },
+                error: function(err) {
+                    console.error('加载物品详情失败:', err);
+                    $('#itemDetailContent').html('<div class="text-danger">加载失败</div>');
+                }
+            });
+        }
+        function toggleProcessFields() { const result = $('#processResult').val(); if (result === 'VALID') { $('#validFields').show(); $('#invalidFields').hide(); } else { $('#validFields').hide(); $('#invalidFields').show(); } }
+        function confirmProcessReport() { alert('处理功能开发中...'); }
+    </script>
+</body>
+</html>

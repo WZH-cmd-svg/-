@@ -1,0 +1,843 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>我的发布 - 校园失物招领系统</title>
+    <link rel="stylesheet" href="/webjars/bootstrap/5.3.0/css/bootstrap.min.css">
+    <link rel="stylesheet" href="/webjars/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* 定义 CSS 变量，符合设计规范 */
+        :root {
+            --primary-color: #1890ff;  /* 科技蓝 */
+            --success-color: #52c41a;  /* 成功绿 */
+            --warning-color: #faad14;  /* 警告橙 */
+            --error-color: #f5222d;  /* 错误红 */
+            --gradient-bg: linear-gradient(135deg, #667eea 0%, #764ba2 100%);  /* 紫色渐变 */
+        }
+        
+        body {
+            background: #f0f2f5;  /* 修改为浅灰背景，符合设计规范 */
+            min-height: 100vh;
+            padding: 2rem 0;
+            font-family: 'Microsoft YaHei', Arial, sans-serif;
+        }
+        
+        .page-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+        
+        /* 主内容区样式 */
+        .main-content {
+            width: 100%;
+        }
+        
+        .header-nav {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            padding: 1.5rem 2rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.15);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .logo {
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: var(--primary-color);  /* 使用主题蓝色 */
+        }
+        
+        .nav-links a {
+            color: #333;
+            text-decoration: none;
+            margin-left: 2rem;
+            font-weight: 500;
+            transition: all 0.3s;
+            padding: 0.5rem 1.5rem;
+            border-radius: 25px;
+        }
+        
+        .nav-links a:hover {
+            background: var(--gradient-bg);
+            color: white;
+            transform: translateY(-2px);
+        }
+        
+        .main-card {
+            background: white;
+            border-radius: 15px;  /* 修改为 15px */
+            padding: 3rem;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+            margin-bottom: 2rem;
+        }
+        
+        .page-title {
+            font-size: 2.5rem;  /* 修改为 2.5rem */
+            font-weight: bold;
+            color: var(--primary-color);  /* 使用主题蓝色 */
+            margin-bottom: 2rem;
+            text-align: center;
+        }
+        
+        .filter-tabs {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+        }
+        
+        .filter-tab {
+            padding: 0.75rem 2rem;
+            border: 2px solid #e0e0e0;
+            border-radius: 25px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: 500;
+            background: white;
+        }
+        
+        .filter-tab:hover {
+            border-color: var(--primary-color);
+            color: var(--primary-color);
+            transform: translateY(-2px);
+        }
+        
+        .filter-tab.active {
+            background: linear-gradient(135deg, var(--primary-color) 0%, #40a9ff 100%);  /* 使用主题蓝色 */
+            color: white;
+            border-color: transparent;
+        }
+        
+        .item-card {
+            border: 2px solid #f0f0f0;
+            border-radius: 15px;  /* 修改为 15px */
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            transition: all 0.3s;
+            background: white;
+            display: flex;
+            gap: 1.5rem;
+        }
+        
+        .item-card:hover {
+            border-color: var(--primary-color);
+            box-shadow: 0 5px 20px rgba(24, 144, 255, 0.2);
+            transform: translateY(-3px);
+        }
+        
+        .item-image {
+            width: 120px;
+            height: 120px;
+            border-radius: 10px;
+            background: #f5f5f5;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            overflow: hidden;
+        }
+        
+        .item-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        
+        .item-body {
+            flex: 1;
+        }
+        
+        .item-title {
+            font-size: 1.3rem;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 0.75rem;
+        }
+        
+        .status-badge {
+            padding: 0.5rem 1.5rem;
+            border-radius: 25px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .status-pending {
+            background: linear-gradient(135deg, #fff7e6 0%, #ffe7c7 100%);
+            color: #fa8c16;
+            border: 2px solid #ffd591;
+        }
+        
+        .status-published {
+            background: linear-gradient(135deg, #e6f7ff 0%, #bae7ff 100%);
+            color: #1890ff;
+            border: 2px solid #91d5ff;
+        }
+        
+        .status-claimed {
+            background: linear-gradient(135deg, #f6ffed 0%, #d9f7be 100%);
+            color: #52c41a;
+            border: 2px solid #b7eb8f;
+        }
+        
+        .item-meta {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+        
+        .meta-item {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            color: #666;
+            font-size: 0.9rem;
+        }
+        
+        .action-buttons {
+            display: flex;
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+        
+        .btn-action {
+            padding: 0.5rem 1.5rem;
+            border-radius: 20px;
+            border: none;
+            font-weight: 600;
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary-color) 0%, #40a9ff 100%);  /* 使用主题蓝色 */
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(24,144,255,0.4);  /* 使用蓝色阴影 */
+        }
+        
+        .btn-outline {
+            background: white;
+            border: 2px solid #ddd;
+            color: #666;
+        }
+        
+        .btn-outline:hover {
+            border-color: var(--primary-color);
+            color: var(--primary-color);
+        }
+        
+        .btn-danger {
+            background: linear-gradient(135deg, #ff4d4f 0%, #ff7875 100%);
+            color: white;
+        }
+        
+        .btn-danger:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(255,77,79,0.4);
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 5rem 2rem;
+        }
+        
+        .empty-icon {
+            font-size: 5rem;
+            color: #ddd;
+            margin-bottom: 1rem;
+        }
+        
+        .empty-title {
+            font-size: 1.5rem;
+            color: #666;
+            margin-bottom: 0.5rem;
+        }
+        
+        .empty-desc {
+            color: #999;
+        }
+        
+        .pagination {
+            display: flex;
+            justify-content: center;
+            gap: 0.5rem;
+            margin-top: 2rem;
+        }
+        
+        .pagination button {
+            padding: 0.5rem 1rem;
+            border: 2px solid #ddd;
+            background: white;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .pagination button:hover:not(:disabled) {
+            border-color: var(--primary-color);
+            color: var(--primary-color);
+        }
+        
+        .pagination button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        
+        .pagination button.active {
+            background: linear-gradient(135deg, var(--primary-color) 0%, #40a9ff 100%);  /* 使用主题蓝色 */
+            color: white;
+            border-color: transparent;
+        }
+        
+        /* 页脚样式 */
+        .footer {
+            background: #001529;
+            color: white;
+            padding: 2rem 0;
+            margin-top: 3rem;
+        }
+        
+        .footer-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 2rem;
+        }
+        
+        .footer-links {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+            display: flex;
+            gap: 1.5rem;
+        }
+        
+        .footer-links a {
+            color: rgba(255,255,255,0.8);
+            text-decoration: none;
+            transition: all 0.3s;
+        }
+        
+        .footer-links a:hover {
+            color: white;
+        }
+        
+        .footer-copyright {
+            color: rgba(255,255,255,0.6);
+            font-size: 0.9rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="page-container">
+        <!-- 主内容区 -->
+        <div class="main-content">
+            <div class="main-card">
+                <h1 class="page-title">📝 我的发布</h1>
+                
+                <!-- 统计卡片 -->
+                <div class="stats-row" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; margin-bottom: 2rem;">
+                    <div class="stat-card" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 1.5rem; border-radius: 15px; text-align: center;">
+                        <div style="font-size: 2rem; font-weight: bold;" id="totalCount">0</div>
+                        <div style="font-size: 0.9rem; opacity: 0.9;"><i class="fas fa-list"></i> 总数</div>
+                    </div>
+                    <div class="stat-card" style="background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%); color: white; padding: 1.5rem; border-radius: 15px; text-align: center;">
+                        <div style="font-size: 2rem; font-weight: bold;" id="publishedCount">0</div>
+                        <div style="font-size: 0.9rem; opacity: 0.9;"><i class="fas fa-clock"></i> 发布中</div>
+                    </div>
+                    <div class="stat-card" style="background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%); color: white; padding: 1.5rem; border-radius: 15px; text-align: center;">
+                        <div style="font-size: 2rem; font-weight: bold;" id="claimedCount">0</div>
+                        <div style="font-size: 0.9rem; opacity: 0.9;"><i class="fas fa-check-circle"></i> 已认领</div>
+                    </div>
+                    <div class="stat-card" style="background: linear-gradient(135deg, #fa709a 0%, #fee140 100%); color: white; padding: 1.5rem; border-radius: 15px; text-align: center;">
+                        <div style="font-size: 2rem; font-weight: bold;" id="pendingCount">0</div>
+                        <div style="font-size: 0.9rem; opacity: 0.9;"><i class="fas fa-hourglass-half"></i> 待审核</div>
+                    </div>
+                </div>
+                
+                <!-- 快捷入口 -->
+                <div class="quick-actions" style="display: flex; gap: 1rem; margin-bottom: 2rem; flex-wrap: wrap;">
+                    <a href="/publish" class="btn btn-primary" style="flex: 1; min-width: 150px; border-radius: 25px; padding: 12px 25px; text-align: center;">
+                        <i class="fas fa-plus-circle"></i> 发布物品
+                    </a>
+                    <a href="/my-claims" class="btn btn-outline" style="flex: 1; min-width: 150px; border-radius: 25px; padding: 12px 25px; text-align: center;">
+                        <i class="fas fa-hand-holding-heart"></i> 我的认领
+                    </a>
+                    <a href="/claim-applications" class="btn btn-outline" style="flex: 1; min-width: 150px; border-radius: 25px; padding: 12px 25px; text-align: center;">
+                        <i class="fas fa-clipboard-check"></i> 认领申请
+                    </a>
+                </div>
+                
+                <!-- 筛选标签 -->
+                <div class="filter-tabs">
+                    <button class="filter-tab active" data-status="">全部</button>
+                    <button class="filter-tab" data-status="PENDING">待审核</button>
+                    <button class="filter-tab" data-status="PUBLISHED">发布中</button>
+                    <button class="filter-tab" data-status="CLAIMED">已认领</button>
+                    <button class="filter-tab" data-status="RETURNED">已归还</button>
+                </div>
+                
+                <!-- 物品列表 -->
+                <div id="itemsList">
+                    <div class="empty-state">
+                        <div class="empty-icon"><i class="fas fa-spinner fa-spin"></i></div>
+                        <div class="empty-title">加载中...</div>
+                    </div>
+                </div>
+                
+                <!-- 分页 -->
+                <div id="pagination"></div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 页脚 -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <ul class="footer-links">
+                    <li><a href="#">友情链接</a></li>
+                    <li><a href="#">关于我们</a></li>
+                    <li><a href="#">联系方式</a></li>
+                    <li><a href="#">帮助中心</a></li>
+                </ul>
+                <div class="footer-copyright">
+                    &copy; 2026 校园失物招领系统 版权所有
+                </div>
+            </div>
+        </div>
+    </footer>
+    
+    <script src="/webjars/jquery/3.7.0/jquery.min.js"></script>
+    <script src="/webjars/bootstrap/5.3.0/js/bootstrap.bundle.min.js"></script>
+    <script>
+        let currentPage = 1;
+        let currentStatus = '';
+        
+        $(document).ready(function() {
+            loadItems(currentPage);
+            loadStatistics();
+            
+            // 筛选标签点击事件
+            $('.filter-tab').click(function() {
+                $('.filter-tab').removeClass('active');
+                $(this).addClass('active');
+                currentStatus = $(this).data('status');
+                currentPage = 1;
+                loadItems(currentPage, currentStatus);
+            });
+        });
+        
+        // 加载统计数据
+        function loadStatistics() {
+            $.ajax({
+                url: '/user/api/my-items/statistics',
+                type: 'GET',
+                success: function(result) {
+                    if (result.code === 200 || result.code === 0) {
+                        const stats = result.data;
+                        $('#totalCount').text(stats.total || 0);
+                        $('#publishedCount').text(stats.published || 0);
+                        $('#claimedCount').text(stats.claimed || 0);
+                        $('#pendingCount').text(stats.pending || 0);
+                    }
+                },
+                error: function() {
+                    console.error('加载统计数据失败');
+                }
+            });
+        }
+        
+        // 加载物品列表
+        function loadItems(page, status = '') {
+            $.ajax({
+                url: '/user/api/my-items',
+                type: 'GET',
+                data: {
+                    page: page,
+                    size: 10,
+                    status: status
+                },
+                success: function(result) {
+                    if (result.code === 200 || result.code === 0) {
+                        displayItems(result.data);
+                        // 更新统计数据（如果筛选则不更新）
+                        if (!status) {
+                            loadStatistics();
+                        }
+                    } else {
+                        showError('加载失败：' + result.message);
+                    }
+                },
+                error: function() {
+                    showError('网络错误，请稍后重试');
+                }
+            });
+        }
+        
+        // 显示物品列表
+        function displayItems(data) {
+            if (!data || data.list.length === 0) {
+                $('#itemsList').html(`
+                    <div class="empty-state">
+                        <div class="empty-icon"><i class="fas fa-inbox"></i></div>
+                        <div class="empty-title">暂无发布记录</div>
+                        <div class="empty-desc">快去发布第一条物品信息吧</div>
+                        <a href="/publish" class="btn btn-primary mt-3" style="border-radius: 20px; padding: 10px 30px;">
+                            <i class="fas fa-plus"></i> 发布信息
+                        </a>
+                    </div>
+                `);
+                $('#pagination').html('');
+                return;
+            }
+            
+            let html = '';
+            data.list.forEach(item => {
+                const statusText = getStatusText(item.status);
+                const statusClass = getStatusClass(item.status);
+                const imageHtml = item.images && item.images.length > 0 
+                    ? `<img src="${item.images[0]}" alt="${item.title}">`
+                    : `<i class="fas fa-box" style="font-size: 3rem; color: #ddd;"></i>`;
+                
+                html += `
+                    <div class="item-card">
+                        <div class="item-image">
+                            ${imageHtml}
+                        </div>
+                        <div class="item-body">
+                            <h3 class="item-title">${item.title}</h3>
+                            <div class="item-meta">
+                                <div class="meta-item">
+                                    <i class="fas fa-tag"></i>
+                                    <span>${item.type === 'LOST' ? '失物' : '招领'}</span>
+                                </div>
+                                <div class="meta-item">
+                                    <i class="fas fa-map-marker-alt"></i>
+                                    <span>${item.location || '未知地点'}</span>
+                                </div>
+                                <div class="meta-item">
+                                    <i class="fas fa-eye"></i>
+                                    <span>${item.viewCount || 0} 次浏览</span>
+                                </div>
+                                <div class="meta-item">
+                                    <i class="fas fa-clock"></i>
+                                    <span>${formatDate(item.createdTime)}</span>
+                                </div>
+                            </div>
+                            <div class="mt-2">
+                                <span class="status-badge ${statusClass}">
+                                    <i class="fas fa-circle"></i> ${statusText}
+                                </span>
+                            </div>
+                            <div class="action-buttons">
+                                <button class="btn-action btn-outline" onclick="location.href='/item/${item.id}'">
+                                    <i class="fas fa-eye"></i> 查看详情
+                                </button>
+                                ${(item.status === 'PUBLISHED' || item.status === 'PENDING' || item.status === 'CLAIMED') ? `
+                                    <button class="btn-action btn-outline" onclick="editItem(${item.id})">
+                                        <i class="fas fa-edit"></i> 编辑
+                                    </button>
+                                    <button class="btn-action btn-danger" onclick="deleteItem(${item.id}, '${item.title}')">
+                                        <i class="fas fa-trash"></i> 删除
+                                    </button>
+                                ` : ''}
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+            
+            $('#itemsList').html(html);
+            renderPagination(data, currentPage);
+        }
+        
+        // 渲染分页
+        function renderPagination(data, currentPage) {
+            const totalPages = Math.ceil(data.total / data.size);
+            if (totalPages <= 1) {
+                $('#pagination').html('');
+                return;
+            }
+            
+            let html = '<ul class="pagination">';
+            
+            // 上一页
+            if (currentPage > 1) {
+                html += `<li><button onclick="loadItems(${currentPage - 1}, currentStatus)">上一页</button></li>`;
+            }
+            
+            // 页码
+            for (let i = 1; i <= totalPages; i++) {
+                html += `
+                    <li>
+                        <button ${i === currentPage ? 'class="active"' : ''} onclick="loadItems(${i}, currentStatus)">
+                            ${i}
+                        </button>
+                    </li>
+                `;
+            }
+            
+            // 下一页
+            if (currentPage < totalPages) {
+                html += `<li><button onclick="loadItems(${currentPage + 1}, currentStatus)">下一页</button></li>`;
+            }
+            
+            html += '</ul>';
+            $('#pagination').html(html);
+        }
+        
+        function getStatusText(status) {
+            const map = {
+                'PUBLISHED': '发布中',
+                'CLAIMED': '已认领',
+                'RETURNED': '已归还'
+            };
+            return map[status] || status;
+        }
+        
+        function getStatusClass(status) {
+            const map = {
+                'PUBLISHED': 'status-published',
+                'CLAIMED': 'status-claimed',
+                'RETURNED': 'status-completed'
+            };
+            return map[status] || 'status-pending';
+        }
+        
+        function formatDate(dateStr) {
+            if (!dateStr) return '';
+            const date = new Date(dateStr);
+            return date.toLocaleString('zh-CN', {
+                year: 'numeric',
+                month: '2-digit',
+                day: '2-digit',
+                hour: '2-digit',
+                minute: '2-digit'
+            });
+        }
+        
+        function showError(message) {
+            $('#itemsList').html(`
+                <div class="empty-state">
+                    <div class="empty-icon"><i class="fas fa-exclamation-triangle"></i></div>
+                    <div class="empty-title">加载失败</div>
+                    <div class="empty-desc">${message}</div>
+                </div>
+            `);
+        }
+        
+        function editItem(itemId) {
+            // 加载物品详情
+            loadItemDetailForEdit(itemId);
+        }
+        
+        // 加载物品详情用于编辑
+        async function loadItemDetailForEdit(itemId) {
+            try {
+                const response = await fetch(`/item/api/${itemId}`);
+                const result = await response.json();
+                
+                if (result.code === 0 || result.code === 200) {
+                    showEditModal(result.data);
+                } else {
+                    alert('加载失败：' + (result.message || '未知错误'));
+                }
+            } catch (error) {
+                console.error('加载失败:', error);
+                alert('网络错误，请稍后重试');
+            }
+        }
+        
+        // 显示编辑弹窗
+        function showEditModal(item) {
+            // 先移除可能存在的旧弹窗
+            $('#editModal').remove();
+            
+            const modalHtml = `
+                <div class="modal fade" id="editModal" tabindex="-1">
+                    <div class="modal-dialog modal-dialog-centered modal-lg">
+                        <div class="modal-content" style="border-radius: 20px; border: none;">
+                            <div class="modal-header" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); border-radius: 20px 20px 0 0;">
+                                <h5 class="modal-title text-white">
+                                    <i class="fas fa-edit"></i> 编辑物品
+                                </h5>
+                                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                            </div>
+                            <div class="modal-body p-4">
+                                <form id="editForm">
+                                    <input type="hidden" id="editItemId" value="${item.id}">
+                                    
+                                    <div class="mb-3">
+                                        <label class="form-label fw-bold">
+                                            <i class="fas fa-tag"></i> 标题
+                                        </label>
+                                        <input type="text" class="form-control" id="editTitle" value="${item.title || ''}" required>
+                                    </div>
+                                    
+                                    <div class="row mb-3">
+                                        <div class="col-md-6">
+                                            <label class="form-label fw-bold">
+                                                <i class="fas fa-list"></i> 类型
+                                            </label>
+                                            <select class="form-select" id="editType">
+                                                <option value="LOST" ${item.type === 'LOST' ? 'selected' : ''}>失物</option>
+                                                <option value="FOUND" ${item.type === 'FOUND' ? 'selected' : ''}>招领</option>
+                                            </select>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <label class="form-label fw-bold">
+                                                <i class="fas fa-map-marker-alt"></i> 地点
+                                            </label>
+                                            <input type="text" class="form-control" id="editLocation" value="${item.location || ''}">
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="mb-3">
+                                        <label class="form-label fw-bold">
+                                            <i class="fas fa-align-left"></i> 描述
+                                        </label>
+                                        <textarea class="form-control" id="editDescription" rows="4">${item.description || ''}</textarea>
+                                    </div>
+                                    
+                                    <div class="row mb-3">
+                                        <div class="col-md-6">
+                                            <label class="form-label fw-bold">
+                                                <i class="fas fa-user"></i> 联系人
+                                            </label>
+                                            <input type="text" class="form-control" id="editContactName" value="${item.contactName || ''}">
+                                        </div>
+                                        <div class="col-md-6">
+                                            <label class="form-label fw-bold">
+                                                <i class="fas fa-phone"></i> 联系电话
+                                            </label>
+                                            <input type="text" class="form-control" id="editContactPhone" value="${item.contactPhone || ''}">
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="mb-3">
+                                        <label class="form-label fw-bold">
+                                            <i class="fas fa-exclamation-circle"></i> 紧急程度
+                                        </label>
+                                        <select class="form-select" id="editIsUrgent">
+                                            <option value="0" ${item.isUrgent == 0 ? 'selected' : ''}>普通</option>
+                                            <option value="1" ${item.isUrgent == 1 ? 'selected' : ''}>紧急</option>
+                                        </select>
+                                    </div>
+                                    
+                                    <div class="mb-3">
+                                        <label class="form-label fw-bold">
+                                            <i class="fas fa-flag"></i> 状态
+                                        </label>
+                                        <select class="form-select" id="editStatus">
+                                            <option value="PENDING" ${item.status === 'PENDING' ? 'selected' : ''}>待审核</option>
+                                            <option value="PUBLISHED" ${item.status === 'PUBLISHED' ? 'selected' : ''}>发布中</option>
+                                            <option value="CLAIMED" ${item.status === 'CLAIMED' ? 'selected' : ''}>已认领</option>
+                                            <option value="RETURNED" ${item.status === 'RETURNED' ? 'selected' : ''}>已归还</option>
+                                        </select>
+                                    </div>
+                                </form>
+                            </div>
+                            <div class="modal-footer">
+                                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                                    <i class="fas fa-times"></i> 取消
+                                </button>
+                                <button type="button" class="btn btn-primary" onclick="submitEdit()">
+                                    <i class="fas fa-check"></i> 保存修改
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            $('body').append(modalHtml);
+            const modal = new bootstrap.Modal(document.getElementById('editModal'));
+            modal.show();
+        }
+        
+        // 提交编辑
+        async function submitEdit() {
+            const itemId = $('#editItemId').val();
+            const updateData = {
+                title: $('#editTitle').val().trim(),
+                type: $('#editType').val(),
+                location: $('#editLocation').val().trim(),
+                description: $('#editDescription').val().trim(),
+                contactName: $('#editContactName').val().trim(),
+                contactPhone: $('#editContactPhone').val().trim(),
+                isUrgent: parseInt($('#editIsUrgent').val()),
+                status: $('#editStatus').val()
+            };
+            
+            // 验证必填项
+            if (!updateData.title) {
+                alert('请输入标题');
+                return;
+            }
+            
+            try {
+                const response = await fetch(`/item/api/update/${itemId}`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(updateData)
+                });
+                
+                const result = await response.json();
+                
+                if (result.code === 0 || result.code === 200) {
+                    alert('✓ 修改成功');
+                    $('#editModal').modal('hide');
+                    // 重新加载列表
+                    loadItems(currentPage, currentStatus);
+                } else {
+                    alert('修改失败：' + (result.message || '未知错误'));
+                }
+            } catch (error) {
+                console.error('修改失败:', error);
+                alert('网络错误，请稍后重试');
+            }
+        }
+        
+        // 删除物品
+        async function deleteItem(itemId, itemTitle) {
+            if (!confirm(`确定要删除物品"${itemTitle}"吗？\n\n删除后无法恢复，请谨慎操作！`)) {
+                return;
+            }
+            
+            try {
+                const response = await fetch(`/item/api/delete/${itemId}`, {
+                    method: 'DELETE'
+                });
+                
+                const result = await response.json();
+                
+                if (result.code === 0 || result.code === 200) {
+                    alert('✓ 物品已删除');
+                    // 重新加载列表
+                    loadItems(currentPage, currentStatus);
+                } else {
+                    alert('删除失败：' + (result.message || '未知错误'));
+                }
+            } catch (error) {
+                console.error('删除失败:', error);
+                alert('网络错误，请稍后重试');
+            }
+        }
+    </script>
+</body>
+</html>

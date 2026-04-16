@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>我的消息 - 校园失物招领系统</title>
+    <link rel="stylesheet" href="/webjars/bootstrap/5.3.0/css/bootstrap.min.css">
+    <link rel="stylesheet" href="/webjars/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-color: #1890ff;
+            --success-color: #52c41a;
+            --warning-color: #faad14;
+            --error-color: #f5222d;
+            --gradient-bg: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        
+        body {
+            background: var(--gradient-bg);
+            min-height: 100vh;
+            padding: 2rem 0;
+            font-family: 'Microsoft YaHei', Arial, sans-serif;
+        }
+        
+        .page-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+        
+        /* 头部导航 */
+        .header-nav {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            padding: 1.5rem 2rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.15);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .logo {
+            font-size: 1.8rem;
+            font-weight: bold;
+            background: var(--gradient-bg);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .nav-links a {
+            color: #333;
+            text-decoration: none;
+            margin-left: 2rem;
+            font-weight: 500;
+            transition: all 0.3s;
+            padding: 0.5rem 1.5rem;
+            border-radius: 25px;
+        }
+        
+        .nav-links a:hover {
+            background: var(--gradient-bg);
+            color: white;
+            transform: translateY(-2px);
+        }
+        
+        /* 主内容区 */
+        .main-card {
+            background: white;
+            border-radius: 20px;
+            padding: 3rem;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+            margin-bottom: 2rem;
+        }
+        
+        .page-title {
+            font-size: 2.5rem;
+            font-weight: bold;
+            background: var(--gradient-bg);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 2rem;
+            text-align: center;
+        }
+        
+        /* 消息列表 */
+        .message-list {
+            list-style: none;
+            padding: 0;
+        }
+        
+        .message-item {
+            background: white;
+            border: 2px solid #f0f0f0;
+            border-radius: 15px;
+            padding: 1.5rem;
+            margin-bottom: 1rem;
+            transition: all 0.3s;
+            position: relative;
+        }
+        
+        .message-item:hover {
+            border-color: var(--primary-color);
+            box-shadow: 0 5px 20px rgba(24, 144, 255, 0.2);
+            transform: translateY(-3px);
+        }
+        
+        .message-item.unread {
+            background: linear-gradient(135deg, #e6f7ff 0%, #f0f5ff 100%);
+            border-color: var(--primary-color);
+        }
+        
+        .message-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+        
+        .message-type {
+            display: inline-block;
+            padding: 0.25rem 1rem;
+            border-radius: 25px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+        
+        .type-CLAIM_APPLICATION {
+            background: linear-gradient(135deg, #fff7e6 0%, #ffe7c7 100%);
+            color: #fa8c16;
+        }
+        
+        .type-CLAIM_APPROVED {
+            background: linear-gradient(135deg, #f6ffed 0%, #d9f7be 100%);
+            color: #52c41a;
+        }
+        
+        .type-CLAIM_REJECTED {
+            background: linear-gradient(135deg, #fff1f0 0%, #ffccc7 100%);
+            color: #f5222d;
+        }
+        
+        .type-CLAIM_COMPLETED {
+            background: linear-gradient(135deg, #e6f7ff 0%, #bae7ff 100%);
+            color: #1890ff;
+        }
+        
+        .type-SYSTEM {
+            background: linear-gradient(135deg, #f5f5f5 0%, #d9d9d9 100%);
+            color: #666;
+        }
+        
+        .message-title {
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: #333;
+            margin: 0.5rem 0;
+        }
+        
+        .message-content {
+            color: #666;
+            line-height: 1.6;
+            margin-bottom: 1rem;
+        }
+        
+        .message-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.9rem;
+            color: #999;
+        }
+        
+        .unread-badge {
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            width: 12px;
+            height: 12px;
+            background: #f5222d;
+            border-radius: 50%;
+            border: 2px solid white;
+        }
+        
+        .action-btn {
+            padding: 0.5rem 1.5rem;
+            border-radius: 25px;
+            border: none;
+            font-weight: 600;
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+        
+        .btn-mark-read {
+            background: var(--gradient-bg);
+            color: white;
+        }
+        
+        .btn-mark-read:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+        
+        /* 空状态 */
+        .empty-state {
+            text-align: center;
+            padding: 4rem 2rem;
+        }
+        
+        .empty-icon {
+            font-size: 5rem;
+            color: #d9d9d9;
+            margin-bottom: 1.5rem;
+        }
+        
+        .empty-title {
+            font-size: 1.5rem;
+            color: #999;
+            margin-bottom: 1rem;
+        }
+        
+        .empty-desc {
+            color: #bbb;
+        }
+        
+        /* 筛选标签 */
+        .filter-tabs {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+        }
+        
+        .filter-tab {
+            padding: 0.75rem 2rem;
+            border: 2px solid #e0e0e0;
+            border-radius: 25px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: 500;
+            background: white;
+        }
+        
+        .filter-tab:hover {
+            border-color: var(--primary-color);
+            color: var(--primary-color);
+            transform: translateY(-2px);
+        }
+        
+        .filter-tab.active {
+            background: var(--gradient-bg);
+            color: white;
+            border-color: transparent;
+        }
+        
+        /* 响应式 */
+        @media (max-width: 768px) {
+            .main-card {
+                padding: 2rem 1.5rem;
+            }
+            
+            .page-title {
+                font-size: 2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="page-container">
+        <!-- 头部导航 -->
+        <div class="header-nav">
+            <div class="logo">
+                <i class="fas fa-box-open"></i> 校园失物招领
+            </div>
+            <div class="nav-links">
+                <a href="/index"><i class="fas fa-home"></i> 首页</a>
+                <a href="/profile"><i class="fas fa-user"></i> 个人中心</a>
+                <a href="/my-items"><i class="fas fa-box"></i> 我的发布</a>
+                <a href="/my-claims"><i class="fas fa-hand-holding-heart"></i> 我的认领</a>
+                <a href="/claim-applications"><i class="fas fa-clipboard-check"></i> 认领申请</a>
+            </div>
+        </div>
+        
+        <!-- 主内容区 -->
+        <div class="main-card">
+            <h1 class="page-title">
+                <i class="fas fa-bell"></i> 我的消息
+            </h1>
+            
+            <!-- 筛选标签 -->
+            <div class="filter-tabs">
+                <div class="filter-tab active" data-filter="all">全部消息</div>
+                <div class="filter-tab" data-filter="unread">未读消息</div>
+                <div class="filter-tab" data-filter="CLAIM_APPLICATION">认领申请</div>
+                <div class="filter-tab" data-filter="CLAIM_APPROVED">审核通过</div>
+                <div class="filter-tab" data-filter="CLAIM_REJECTED">审核拒绝</div>
+                <div class="filter-tab" data-filter="CLAIM_COMPLETED">认领完成</div>
+            </div>
+            
+            <!-- 操作按钮 -->
+            <div class="mb-3 text-end">
+                <button class="btn btn-mark-read" onclick="markAllAsRead()">
+                    <i class="fas fa-check-double me-1"></i> 全部标记为已读
+                </button>
+            </div>
+            
+            <!-- 消息列表 -->
+            <ul class="message-list" id="messageList">
+                <!-- 动态加载 -->
+            </ul>
+            
+            <!-- 分页 -->
+            <div class="pagination-container" id="pagination">
+                <!-- 动态加载 -->
+            </div>
+        </div>
+    </div>
+    
+    <script src="/webjars/jquery/3.7.0/jquery.min.js"></script>
+    <script src="/webjars/bootstrap/5.3.0/js/bootstrap.bundle.min.js"></script>
+    <script>
+        let currentPage = 1;
+        let currentFilter = 'all';
+        
+        $(document).ready(function() {
+            loadMessages(currentPage);
+            initFilters();
+        });
+        
+        function initFilters() {
+            $('.filter-tab').click(function() {
+                $('.filter-tab').removeClass('active');
+                $(this).addClass('active');
+                currentFilter = $(this).data('filter');
+                currentPage = 1;
+                loadMessages(currentPage);
+            });
+        }
+        
+        async function loadMessages(page) {
+            try {
+                let url = `/notification/api/my-messages?page=${page}&size=10`;
+                if (currentFilter !== 'all' && currentFilter !== 'unread') {
+                    url += `&type=${currentFilter}`;
+                } else if (currentFilter === 'unread') {
+                    url += '&isRead=0';
+                }
+                
+                const response = await fetch(url);
+                const result = await response.json();
+                
+                if (result.code === 0 || result.code === 200) {
+                    renderMessages(result.data);
+                    renderPagination(result.data, page);
+                } else {
+                    showError(result.message);
+                }
+            } catch (error) {
+                showError('加载失败：' + error.message);
+            }
+        }
+        
+        function renderMessages(data) {
+            const container = $('#messageList');
+            
+            if (!data.list || data.list.length === 0) {
+                container.html(`
+                    <div class="empty-state">
+                        <div class="empty-icon">
+                            <i class="fas fa-inbox"></i>
+                        </div>
+                        <div class="empty-title">暂无消息</div>
+                        <div class="empty-desc">暂时没有收到任何通知</div>
+                    </div>
+                `);
+                return;
+            }
+            
+            let html = '';
+            data.list.forEach(msg => {
+                const isUnread = msg.isRead === 0;
+                const typeClass = `type-${msg.type || 'SYSTEM'}`;
+                const typeName = getTypeName(msg.type);
+                
+                html += `
+                    <li class="message-item ${isUnread ? 'unread' : ''}" data-id="${msg.id}">
+                        ${isUnread ? '<span class="unread-badge"></span>' : ''}
+                        <div class="message-header">
+                            <span class="message-type ${typeClass}">${typeName}</span>
+                            <small>${formatTime(msg.createdTime)}</small>
+                        </div>
+                        <h4 class="message-title">${escapeHtml(msg.title)}</h4>
+                        <p class="message-content">${escapeHtml(msg.content)}</p>
+                        <div class="message-footer">
+                            ${isUnread ? `
+                                <button class="action-btn btn-mark-read" onclick="markAsRead(${msg.id})">
+                                    <i class="fas fa-check"></i> 标记为已读
+                                </button>
+                            ` : '<span><i class="fas fa-check-circle"></i> 已读</span>'}
+                            <button class="btn btn-sm btn-outline-danger" onclick="deleteMessage(${msg.id})">
+                                <i class="fas fa-trash"></i> 删除
+                            </button>
+                        </div>
+                    </li>
+                `;
+            });
+            
+            container.html(html);
+        }
+        
+        function getTypeName(type) {
+            const typeMap = {
+                'CLAIM_APPLICATION': '认领申请',
+                'CLAIM_APPROVED': '审核通过',
+                'CLAIM_REJECTED': '审核拒绝',
+                'CLAIM_COMPLETED': '认领完成',
+                'SYSTEM': '系统通知'
+            };
+            return typeMap[type] || '系统通知';
+        }
+        
+        async function markAsRead(messageId) {
+            try {
+                const response = await fetch(`/notification/api/${messageId}/read`, {
+                    method: 'POST'
+                });
+                const result = await response.json();
+                
+                if (result.code === 0 || result.code === 200) {
+                    $(`li[data-id="${messageId}"]`).removeClass('unread').find('.unread-badge').remove();
+                    $(`li[data-id="${messageId}"] .message-footer`).html(`
+                        <span><i class="fas fa-check-circle"></i> 已读</span>
+                        <button class="btn btn-sm btn-outline-danger" onclick="deleteMessage(${messageId})">
+                            <i class="fas fa-trash"></i> 删除
+                        </button>
+                    `);
+                }
+            } catch (error) {
+                console.error('标记已读失败:', error);
+            }
+        }
+        
+        async function markAllAsRead() {
+            try {
+                const response = await fetch('/notification/api/read-all', {
+                    method: 'POST'
+                });
+                const result = await response.json();
+                
+                if (result.code === 0 || result.code === 200) {
+                    $('.message-item').removeClass('unread').find('.unread-badge').remove();
+                    loadMessages(currentPage);
+                }
+            } catch (error) {
+                console.error('全部标记已读失败:', error);
+            }
+        }
+        
+        async function deleteMessage(messageId) {
+            if (!confirm('确认删除这条消息吗？')) return;
+            
+            try {
+                const response = await fetch(`/notification/api/${messageId}`, {
+                    method: 'DELETE'
+                });
+                const result = await response.json();
+                
+                if (result.code === 0 || result.code === 200) {
+                    $(`li[data-id="${messageId}"]`).fadeOut(300, function() {
+                        $(this).remove();
+                    });
+                }
+            } catch (error) {
+                console.error('删除失败:', error);
+            }
+        }
+        
+        function renderPagination(data, currentPage) {
+            const totalPages = Math.ceil(data.total / data.size);
+            if (totalPages <= 1) {
+                $('#pagination').html('');
+                return;
+            }
+            
+            let html = '<ul class="pagination">';
+            if (currentPage > 1) {
+                html += `<li class="page-item"><a class="page-link" href="#" onclick="loadMessages(${currentPage - 1}); return false;">上一页</a></li>`;
+            }
+            for (let i = 1; i <= totalPages; i++) {
+                if (i === currentPage) {
+                    html += `<li class="page-item active"><a class="page-link" href="#">${i}</a></li>`;
+                } else {
+                    html += `<li class="page-item"><a class="page-link" href="#" onclick="loadMessages(${i}); return false;">${i}</a></li>`;
+                }
+            }
+            if (currentPage < totalPages) {
+                html += `<li class="page-item"><a class="page-link" href="#" onclick="loadMessages(${currentPage + 1}); return false;">下一页</a></li>`;
+            }
+            html += '</ul>';
+            $('#pagination').html(html);
+        }
+        
+        function formatTime(dateStr) {
+            if (!dateStr) return '';
+            const date = new Date(dateStr);
+            const now = new Date();
+            const diff = now - date;
+            
+            const minutes = Math.floor(diff / 60000);
+            const hours = Math.floor(diff / 3600000);
+            const days = Math.floor(diff / 86400000);
+            
+            if (minutes < 1) return '刚刚';
+            if (minutes < 60) return minutes + '分钟前';
+            if (hours < 24) return hours + '小时前';
+            if (days < 30) return days + '天前';
+            
+            return date.toLocaleDateString('zh-CN');
+        }
+        
+        function escapeHtml(text) {
+            if (!text) return '';
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+        
+        function showError(message) {
+            $('#messageList').html(`
+                <div class="empty-state">
+                    <div class="empty-title">加载失败</div>
+                    <div class="empty-desc">${message}</div>
+                </div>
+            `);
+        }
+    </script>
+</body>
+</html>

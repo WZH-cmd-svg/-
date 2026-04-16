@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>用户登录 - 校园失物招领系统</title>
+    <link rel="stylesheet" th:href="@{/webjars/bootstrap/css/bootstrap.min.css}" href="/webjars/bootstrap/css/bootstrap.min.css">
+    <style>
+        body {
+            font-family: 'Microsoft YaHei', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 40px 0;
+        }
+        .login-container {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: calc(100vh - 80px);
+        }
+        .login-card {
+            background: white;
+            border-radius: 15px;
+            padding: 50px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            width: 100%;
+            max-width: 400px;
+            animation: slideIn 0.5s ease-out;
+        }
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        .login-title {
+            color: #1890ff;
+            font-size: 2rem;
+            margin-bottom: 10px;
+            font-weight: bold;
+            text-align: center;
+        }
+        .login-subtitle {
+            color: #999;
+            font-size: 0.9rem;
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        .form-control {
+            border-radius: 10px;
+            border: 2px solid #e8e8e8;
+            padding: 12px 15px;
+            font-size: 0.95rem;
+            transition: all 0.3s;
+        }
+        .form-control:focus {
+            border-color: #1890ff;
+            box-shadow: 0 0 0 3px rgba(24,144,255,0.1);
+        }
+        .btn-login {
+            width: 100%;
+            padding: 14px;
+            font-size: 1.1rem;
+            border-radius: 25px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border: none;
+            color: white;
+            font-weight: 600;
+            transition: all 0.3s;
+            margin-top: 10px;
+        }
+        .btn-login:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(102,126,234,0.4);
+            background: linear-gradient(135deg, #764ba2 0%, #667eea 100%);
+        }
+        .btn-login:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+        .register-link {
+            text-align: center;
+            margin-top: 20px;
+            color: #666;
+            font-size: 0.95rem;
+        }
+        .register-link a {
+            color: #1890ff;
+            text-decoration: none;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+        .register-link a:hover {
+            color: #667eea;
+            text-decoration: underline;
+        }
+        .forgot-password {
+            text-align: center;
+            margin-top: 15px;
+            color: #666;
+            font-size: 0.9rem;
+        }
+        .forgot-password a {
+            color: #1890ff;
+            text-decoration: none;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+        .forgot-password a:hover {
+            color: #667eea;
+            text-decoration: underline;
+        }
+        .contact-admin {
+            text-align: center;
+            margin-top: 10px;
+            color: #999;
+            font-size: 0.85rem;
+        }
+        .contact-admin a {
+            color: #999;
+            text-decoration: none;
+            font-weight: 500;
+            transition: all 0.3s;
+            font-size: 0.85rem;
+        }
+        .contact-admin a:hover {
+            color: #667eea;
+            text-decoration: underline;
+        }
+        .auth-links {
+            margin-top: 15px;
+        }
+        .auth-link-row {
+            text-align: center;
+            margin-bottom: 10px;
+            color: #666;
+            font-size: 0.9rem;
+        }
+        .auth-link-row:last-child {
+            margin-bottom: 0;
+        }
+        .auth-link-row a {
+            color: #1890ff;
+            text-decoration: none;
+            font-weight: 600;
+            transition: all 0.3s;
+            margin: 0 8px;
+        }
+        .auth-link-row a:hover {
+            color: #667eea;
+            text-decoration: underline;
+        }
+        .auth-link-divider {
+            color: #d9d9d9;
+            margin: 0 8px;
+        }
+        .alert {
+            border-radius: 10px;
+            border: none;
+            padding: 12px 15px;
+            font-size: 0.9rem;
+            margin-bottom: 20px;
+            animation: slideDown 0.3s ease-out;
+        }
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        .back-home {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            z-index: 1000;
+        }
+        .btn-back {
+            background: rgba(255,255,255,0.2);
+            border: 2px solid white;
+            color: white;
+            padding: 10px 20px;
+            border-radius: 25px;
+            backdrop-filter: blur(10px);
+            transition: all 0.3s;
+        }
+        .btn-back:hover {
+            background: white;
+            color: #667eea;
+            transform: translateY(-2px);
+        }
+        /* 响应式设计 */
+        @media (max-width: 576px) {
+            .login-card {
+                padding: 30px 20px;
+                margin: 20px;
+            }
+            .login-title {
+                font-size: 1.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="back-home">
+        <a href="/" class="btn btn-back">← 返回首页</a>
+    </div>
+    
+    <div class="login-container">
+        <div class="login-card">
+            <h2 class="login-title">🎓 用户登录</h2>
+            <p class="login-subtitle">欢迎回到校园失物招领系统</p>
+            
+            <!-- 错误提示 -->
+            <div id="errorAlert" class="alert alert-danger" style="display: none;"></div>
+            
+            <form id="loginForm">
+                <div class="mb-3">
+                    <label class="form-label">学号/工号</label>
+                    <input type="text" class="form-control" id="studentId" 
+                           placeholder="请输入学号或工号" autocomplete="off" required>
+                </div>
+                
+                <div class="mb-3">
+                    <label class="form-label">密码</label>
+                    <input type="password" class="form-control" id="password" 
+                           placeholder="请输入密码" required>
+                </div>
+                
+                <button type="submit" class="btn btn-login" id="loginBtn">
+                    立即登录
+                </button>
+                
+                <!-- 辅助链接 -->
+                <div class="auth-links">
+                    <div class="auth-link-row">
+                        <span style="color: #666;">忘记密码？</span>
+                        <a href="javascript:void(0)" id="contactAdminLink">联系管理员</a>
+                    </div>
+                    <div class="auth-link-row">
+                        <span>还没有账号？</span>
+                        <a href="/register">立即注册</a>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+    
+    <!-- 联系管理员模态框 -->
+    <div class="modal fade" id="contactAdminModal" tabindex="-1" role="dialog">
+        <div class="modal-dialog modal-dialog-centered" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" style="color: #1890ff;">🔐 忘记密码 / 联系管理员</h5>
+                    <button type="button" class="close" data-dismiss="modal">
+                        <span>&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <p><strong>如果您忘记了密码，可以通过以下方式找回密码：</strong></p>
+                    <hr>
+                    <p><strong>方式一：联系管理员重置密码</strong></p>
+                    <ul>
+                        <li>管理员微信：<code>admin_wechat</code></li>
+                        <li>管理员 QQ：<code>123456789</code></li>
+                        <li>联系电话：<code>010-12345678</code></li>
+                    </ul>
+                    <hr>
+                    <p><strong>方式二：发送邮件申请</strong></p>
+                    <ul>
+                        <li>邮箱地址：<code>support@university.edu.cn</code></li>
+                        <li>邮件主题：密码重置申请 + 学号 + 姓名</li>
+                        <li>处理时间：1-2 个工作日</li>
+                    </ul>
+                    <hr>
+                    <p class="text-muted" style="font-size: 0.85rem;">
+                        <strong>提示：</strong>为保障账号安全，密码重置需要验证您的身份信息。
+                    </p>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" id="closeModalBtn">关闭</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script th:src="@{/webjars/jquery/jquery.min.js}"></script>
+    <script th:src="@{/webjars/bootstrap/js/bootstrap.bundle.min.js}"></script>
+    <script>
+        $(document).ready(function() {
+            // 联系管理员链接点击事件
+            $('#contactAdminLink').click(function() {
+                $('#contactAdminModal').modal('show');
+            });
+            
+            // 关闭模态框按钮点击事件
+            $('#closeModalBtn, #contactAdminModal .close').click(function(e) {
+                e.preventDefault();
+                e.stopPropagation();
+                $('#contactAdminModal').modal('hide');
+            });
+            
+            // 点击模态框外部关闭
+            $('#contactAdminModal').on('click', function(e) {
+                if (e.target === this) {
+                    $('#contactAdminModal').modal('hide');
+                }
+            });
+            
+            // 监听模态框隐藏事件
+            $('#contactAdminModal').on('hidden.bs.modal', function () {
+                $(this).find('.modal-backdrop').remove();
+                $('body').removeClass('modal-open');
+            });
+            
+            // 表单提交
+            $('#loginForm').submit(function(e) {
+                e.preventDefault();
+                
+                const studentId = $('#studentId').val().trim();
+                const password = $('#password').val();
+                
+                if (!studentId) {
+                    showError('请输入学号或工号');
+                    return;
+                }
+                
+                if (!password) {
+                    showError('请输入密码');
+                    return;
+                }
+                
+                const loginBtn = $('#loginBtn');
+                loginBtn.prop('disabled', true).html('登录中...');
+                
+                $.ajax({
+                    url: '/user/api/login',
+                    type: 'POST',
+                    contentType: 'application/json',
+                    data: JSON.stringify({
+                        studentId: studentId,
+                        password: password,
+                        rememberMe: false
+                    }),
+                    success: function(response) {
+                        if (response.code === 200) {
+                            showSuccess('登录成功！正在跳转...');
+                            loginBtn.html('登录成功 ✓');
+                            
+                            // 根据用户角色跳转到不同页面
+                            setTimeout(function() {
+                                const user = response.data;
+                                // 处理 role 可能是枚举对象或字符串的情况
+                                const userRole = user.role.name || user.role;
+                                if (userRole === 'ADMIN') {
+                                    // 管理员跳转到后台管理首页
+                                    window.location.href = '/admin';
+                                } else {
+                                    // 普通用户跳转到前台首页
+                                    window.location.href = '/';
+                                }
+                            }, 1000);
+                        } else {
+                            showError(response.message || '登录失败，请稍后重试');
+                            loginBtn.prop('disabled', false).html('立即登录');
+                        }
+                    },
+                    error: function(xhr) {
+                        let errorMsg = '登录失败，请稍后重试';
+                        if (xhr.responseJSON && xhr.responseJSON.message) {
+                            errorMsg = xhr.responseJSON.message;
+                        }
+                        showError(errorMsg);
+                        loginBtn.prop('disabled', false).html('立即登录');
+                    }
+                });
+            });
+            
+            // 显示错误信息
+            function showError(message) {
+                $('#errorAlert').text(message).fadeIn();
+                setTimeout(function() {
+                    $('#errorAlert').fadeOut();
+                }, 5000);
+            }
+            
+            // 显示成功信息
+            function showSuccess(message) {
+                $('#errorAlert').removeClass('alert-danger').addClass('alert-success')
+                               .text(message).fadeIn();
+            }
+        });
+    </script>

@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>认领物品 - 校园失物招领系统</title>
+    <link rel="stylesheet" href="/webjars/bootstrap/5.3.0/css/bootstrap.min.css">
+    <link rel="stylesheet" href="/webjars/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-color: #1890ff;
+            --success-color: #52c41a;
+            --gradient-bg: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        
+        body {
+            background: var(--gradient-bg);
+            min-height: 100vh;
+            padding: 2rem 0;
+            font-family: 'Microsoft YaHei', Arial, sans-serif;
+        }
+        
+        .page-container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+        
+        /* 头部导航 */
+        .header-nav {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            padding: 1.5rem 2rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.15);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .logo {
+            font-size: 1.8rem;
+            font-weight: bold;
+            background: var(--gradient-bg);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .nav-links a {
+            color: #333;
+            text-decoration: none;
+            margin-left: 2rem;
+            font-weight: 500;
+            transition: all 0.3s;
+            padding: 0.5rem 1.5rem;
+            border-radius: 25px;
+        }
+        
+        .nav-links a:hover {
+            background: var(--gradient-bg);
+            color: white;
+        }
+        
+        /* 主内容区 */
+        .main-card {
+            background: white;
+            border-radius: 20px;
+            padding: 3rem;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+        }
+        
+        .page-title {
+            font-size: 2.5rem;
+            font-weight: bold;
+            background: var(--gradient-bg);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 2rem;
+            text-align: center;
+        }
+        
+        /* 物品信息 */
+        .item-info-card {
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            border-radius: 15px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+        }
+        
+        .item-title {
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 1rem;
+        }
+        
+        .item-detail {
+            color: #666;
+            line-height: 1.8;
+        }
+        
+        .item-detail i {
+            color: var(--primary-color);
+            margin-right: 0.5rem;
+        }
+        
+        /* 表单样式 */
+        .claim-form {
+            margin-top: 2rem;
+        }
+        
+        .form-label {
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 0.5rem;
+        }
+        
+        .form-control {
+            border-radius: 10px;
+            border: 2px solid #e0e0e0;
+            padding: 0.75rem 1rem;
+            transition: all 0.3s;
+        }
+        
+        .form-control:focus {
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 0.2rem rgba(24, 144, 255, 0.25);
+        }
+        
+        .btn-submit {
+            background: var(--gradient-bg);
+            border: none;
+            color: white;
+            padding: 1rem 3rem;
+            border-radius: 25px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            transition: all 0.3s;
+            width: 100%;
+            margin-top: 2rem;
+        }
+        
+        .btn-submit:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.4);
+        }
+        
+        .btn-cancel {
+            background: #f5f5f5;
+            border: none;
+            color: #666;
+            padding: 0.75rem 2rem;
+            border-radius: 25px;
+            font-size: 1rem;
+            transition: all 0.3s;
+            margin-top: 1rem;
+            width: 100%;
+        }
+        
+        .btn-cancel:hover {
+            background: #e0e0e0;
+        }
+        
+        .alert-info {
+            background: linear-gradient(135deg, #e3f2fd 0%, #bbdefb 100%);
+            border: none;
+            border-radius: 15px;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+            color: #1976d2;
+        }
+    </style>
+</head>
+<body>
+    <div class="page-container">
+        <!-- 头部导航 -->
+        <div class="header-nav">
+            <a class="logo" href="/">
+                <i class="fas fa-search-location"></i> 校园失物招领系统
+            </a>
+            <div class="nav-links" id="navbarMenu">
+                <!-- 动态加载 -->
+            </div>
+            <div class="d-flex" id="userMenu">
+                <!-- 动态加载 -->
+            </div>
+        </div>
+        
+        <!-- 主内容区 -->
+        <div class="main-card">
+            <h1 class="page-title">
+                <i class="fas fa-hand-holding-heart"></i> 申请认领
+            </h1>
+            
+            <div class="alert alert-info">
+                <i class="fas fa-info-circle"></i> 
+                <strong>温馨提示：</strong> 请仔细核对物品信息，确保是您丢失的物品后再提交认领申请。
+            </div>
+            
+            <!-- 物品信息 -->
+            <div class="item-info-card">
+                <h3 class="item-title" id="itemTitle">
+                    <i class="fas fa-box"></i> 加载中...
+                </h3>
+                <div class="item-detail" id="itemDetail">
+                    <!-- 动态加载 -->
+                </div>
+            </div>
+            
+            <!-- 认领表单 -->
+            <form class="claim-form" id="claimForm">
+                <input type="hidden" id="itemId">
+                
+                <div class="mb-4">
+                    <label class="form-label">
+                        <i class="fas fa-user"></i> 您的姓名
+                    </label>
+                    <input type="text" class="form-control" id="claimantName" 
+                           placeholder="请输入您的姓名" required>
+                </div>
+                
+                <div class="mb-4">
+                    <label class="form-label">
+                        <i class="fas fa-phone"></i> 联系电话
+                    </label>
+                    <input type="tel" class="form-control" id="claimantPhone" 
+                           placeholder="请输入您的手机号码" 
+                           pattern="[0-9]{11}">
+                    <small class="form-text text-muted">选填，建议填写以便发布者联系您</small>
+                </div>
+                
+                <div class="row mb-4">
+                    <div class="col-md-6">
+                        <label class="form-label">
+                            <i class="fab fa-qq"></i> QQ 号
+                        </label>
+                        <input type="text" class="form-control" id="claimantQQ" 
+                               placeholder="请输入您的 QQ 号">
+                        <small class="form-text text-muted">选填</small>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">
+                            <i class="fab fa-weixin"></i> 微信号
+                        </label>
+                        <input type="text" class="form-control" id="claimantWechat" 
+                               placeholder="请输入您的微信号">
+                        <small class="form-text text-muted">选填</small>
+                    </div>
+                </div>
+                
+                <div class="mb-4">
+                    <label class="form-label">
+                        <i class="fas fa-comment-dots"></i> 认领说明
+                    </label>
+                    <textarea class="form-control" id="claimDescription" rows="4" 
+                              placeholder="请描述物品的特征、丢失时间地点等信息，以便发布者确认您的身份" required></textarea>
+                    <small class="form-text text-muted">必填，详细描述有助于发布者确认您的身份</small>
+                </div>
+                
+                <div class="mb-4">
+                    <label class="form-label">
+                        <i class="fas fa-images"></i> 证明图片
+                    </label>
+                    <div class="image-uploader" style="border: 2px dashed #d9d9d9; border-radius: 10px; padding: 20px; text-align: center; cursor: pointer; transition: all 0.3s;" 
+                         ondragover="event.preventDefault(); this.style.borderColor='#667eea'; this.style.background='#f0f5ff';" 
+                         ondragleave="event.preventDefault(); this.style.borderColor='#d9d9d9'; this.style.background='transparent';" 
+                         ondrop="handleImageDrop(event)" 
+                         onclick="document.getElementById('imageInput').click()">
+                        <i class="fas fa-cloud-upload-alt" style="font-size: 3rem; color: #667eea; margin-bottom: 10px;"></i>
+                        <p style="margin: 0; color: #666;">点击或拖拽上传图片</p>
+                        <small style="color: #999;">支持 JPG、PNG 格式，不超过 5MB</small>
+                        <input type="file" id="imageInput" accept="image/*" style="display: none;" onchange="handleImageSelect(event)">
+                    </div>
+                    <div id="imagePreview" class="mt-3" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 15px;"></div>
+                    <small class="form-text text-muted">选填，上传物品照片有助于发布者确认您的身份</small>
+                </div>
+                
+                <button type="submit" class="btn btn-submit">
+                    <i class="fas fa-paper-plane"></i> 提交认领申请
+                </button>
+                <button type="button" class="btn btn-cancel" onclick="window.history.back()">
+                    <i class="fas fa-arrow-left"></i> 返回
+                </button>
+            </form>
+        </div>
+    </div>
+    
+    <script src="/webjars/jquery/3.7.0/jquery.min.js"></script>
+    <script src="/webjars/bootstrap/5.3.0/js/bootstrap.bundle.min.js"></script>
+    <script>
+        let itemId;
+        
+        $(document).ready(function() {
+            // 从 URL 获取物品 ID
+            const pathParts = window.location.pathname.split('/');
+            itemId = pathParts[pathParts.length - 1];
+            $('#itemId').val(itemId);
+            
+            checkLogin();
+            loadItemInfo();
+        });
+        
+        // 检查登录状态
+        async function checkLogin() {
+            try {
+                const response = await fetch('/user/api/info');
+                const result = await response.json();
+                
+                if (result.code !== 0 && result.code !== 200) {
+                    $('#navbarMenu').html(`
+                        <a href="/"><i class="fas fa-home"></i> 首页</a>
+                        <a href="/login"><i class="fas fa-sign-in-alt"></i> 登录</a>
+                        <a href="/register"><i class="fas fa-user-plus"></i> 注册</a>
+                    `);
+                } else {
+                    const user = result.data;
+                    const userName = user.name || '用户';
+                    $('#userMenu').html(`
+                        <div class="dropdown">
+                            <button class="btn btn-light dropdown-toggle" type="button" data-bs-toggle="dropdown">
+                                <i class="fas fa-user-circle"></i> ${userName}
+                            </button>
+                            <ul class="dropdown-menu dropdown-menu-end">
+                                <li><a class="dropdown-item" href="/profile"><i class="fas fa-user"></i> 个人中心</a></li>
+                                <li><a class="dropdown-item" href="/publish"><i class="fas fa-plus-circle"></i> 发布物品</a></li>
+                                <li><hr class="dropdown-divider"></li>
+                                <li><a class="dropdown-item" href="#" id="logoutBtn"><i class="fas fa-sign-out-alt"></i> 退出登录</a></li>
+                            </ul>
+                        </div>
+                    `);
+                    $('#logoutBtn').click(async function() {
+                        if (!confirm('确定要退出登录吗？')) return;
+                        await fetch('/user/api/logout', { method: 'POST' });
+                        window.location.href = '/';
+                    });
+                }
+            } catch (error) {
+                console.error('检查登录状态失败:', error);
+            }
+        }
+        
+        // 加载物品信息
+        async function loadItemInfo() {
+            try {
+                const response = await fetch(`/item/api/${itemId}`);
+                const result = await response.json();
+                
+                if (result.code === 0 || result.code === 200) {
+                    const item = result.data;
+                    $('#itemTitle').text(item.title);
+                    
+                    let detailHtml = `
+                        <p><i class="fas fa-tag"></i> <strong>物品类型：</strong> 
+                            ${item.type === 'LOST' ? '<span class="badge bg-danger">失物</span>' : '<span class="badge bg-success">招领</span>'}
+                        </p>
+                        <p><i class="fas fa-map-marker-alt"></i> <strong>地点：</strong> ${item.location || '未知'}</p>
+                        <p><i class="fas fa-calendar"></i> <strong>发布时间：</strong> ${formatDate(item.createdTime)}</p>
+                        <p><i class="fas fa-align-left"></i> <strong>描述：</strong></p>
+                        <p class="ms-4">${item.description || '暂无描述'}</p>
+                    `;
+                    
+                    if (item.image) {
+                        detailHtml += `
+                            <p><i class="fas fa-image"></i> <strong>图片：</strong></p>
+                            <img src="${item.image}" alt="${item.title}" class="img-fluid rounded mt-2" style="max-height: 300px;">
+                        `;
+                    }
+                    
+                    $('#itemDetail').html(detailHtml);
+                    
+                    // 预填充用户信息
+                    preloadUserInfo();
+                } else {
+                    alert('物品不存在或已被删除');
+                    window.location.href = '/';
+                }
+            } catch (error) {
+                console.error('加载物品信息失败:', error);
+                alert('加载失败，请刷新重试');
+            }
+        }
+        
+        // 预填充用户信息
+        async function preloadUserInfo() {
+            try {
+                const response = await fetch('/user/api/info');
+                const result = await response.json();
+                
+                if (result.code === 0 || result.code === 200) {
+                    const user = result.data;
+                    if (user.phone) {
+                        $('#claimantPhone').val(user.phone);
+                    }
+                    $('#claimantName').val(user.name || '');
+                }
+            } catch (error) {
+                console.error('预填充用户信息失败:', error);
+            }
+        }
+        
+        // 图片上传相关
+        let uploadedImages = [];
+        
+        // 处理图片选择
+        function handleImageSelect(event) {
+            const files = event.target.files;
+            handleFiles(files);
+        }
+        
+        // 处理图片拖放
+        function handleImageDrop(event) {
+            event.preventDefault();
+            const files = event.dataTransfer.files;
+            handleFiles(files);
+        }
+        
+        // 处理文件
+        function handleFiles(files) {
+            for (let i = 0; i < files.length; i++) {
+                const file = files[i];
+                if (!file.type.startsWith('image/')) {
+                    alert('只能上传图片文件');
+                    continue;
+                }
+                if (file.size > 5 * 1024 * 1024) {
+                    alert('图片大小不能超过 5MB');
+                    continue;
+                }
+                uploadImage(file);
+            }
+        }
+        
+        // 上传图片
+        async function uploadImage(file) {
+            const formData = new FormData();
+            formData.append('file', file);
+            
+            try {
+                const response = await fetch('/item/upload', {
+                    method: 'POST',
+                    body: formData
+                });
+                
+                const result = await response.json();
+                
+                if (result.code === 0 || result.code === 200) {
+                    const imageUrl = result.data.url;
+                    uploadedImages.push(imageUrl);
+                    addImagePreview(imageUrl);
+                } else {
+                    alert('上传失败：' + (result.message || '请稍后重试'));
+                }
+            } catch (error) {
+                console.error('上传失败:', error);
+                alert('网络错误，请稍后重试');
+            }
+        }
+        
+        // 添加图片预览
+        function addImagePreview(imageUrl) {
+            const preview = $('#imagePreview');
+            const html = `
+                <div style="position: relative; border-radius: 10px; overflow: hidden; border: 2px solid #e9ecef;">
+                    <img src="${imageUrl}" style="width: 100%; height: 150px; object-fit: cover;">
+                    <button type="button" onclick="removeImage('${imageUrl}', this)" 
+                            style="position: absolute; top: 5px; right: 5px; background: rgba(255,0,0,0.8); color: white; border: none; border-radius: 50%; width: 30px; height: 30px; cursor: pointer; display: flex; align-items: center; justify-content: center;">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+            `;
+            preview.append(html);
+        }
+        
+        // 删除图片
+        function removeImage(imageUrl, button) {
+            uploadedImages = uploadedImages.filter(url => url !== imageUrl);
+            $(button).parent().remove();
+        }
+        
+        // 格式化日期
+        function formatDate(dateStr) {
+            if (!dateStr) return '未知';
+            const date = new Date(dateStr);
+            return date.toLocaleString('zh-CN', {
+                year: 'numeric',
+                month: '2-digit',
+                day: '2-digit',
+                hour: '2-digit',
+                minute: '2-digit'
+            });
+        }
+        
+        // 提交表单
+        $('#claimForm').submit(async function(e) {
+            e.preventDefault();
+            
+            const data = {
+                itemId: itemId,
+                reason: $('#claimDescription').val().trim(),
+                contactPhone: $('#claimantPhone').val().trim(),
+                contactQQ: $('#claimantQQ').val().trim(),
+                contactWechat: $('#claimantWechat').val().trim()
+            };
+            
+            // 验证
+            if (!data.reason) {
+                alert('请输入认领说明');
+                return;
+            }
+            
+            // 至少填写一种联系方式
+            if (!data.contactPhone && !data.contactQQ && !data.contactWechat) {
+                alert('请至少填写一种联系方式（手机/QQ/微信）');
+                return;
+            }
+            
+            // 验证手机号格式（如果填写了）
+            if (data.contactPhone && !/^1[3-9]\d{9}$/.test(data.contactPhone)) {
+                alert('请输入正确的手机号码');
+                return;
+            }
+            
+            try {
+                // 使用表单格式提交，而不是 JSON
+                const formData = new URLSearchParams();
+                formData.append('itemId', data.itemId);
+                formData.append('reason', data.reason);
+                if (data.contactPhone) formData.append('contactPhone', data.contactPhone);
+                if (data.contactQQ) formData.append('contactQQ', data.contactQQ);
+                if (data.contactWechat) formData.append('contactWechat', data.contactWechat);
+                // 添加证明图片
+                if (uploadedImages.length > 0) {
+                    formData.append('proofImages', uploadedImages.join(','));
+                }
+                
+                const response = await fetch('/claim/api/submit', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                    body: formData
+                });
+                
+                const result = await response.json();
+                
+                if (result.code === 0 || result.code === 200) {
+                    alert('✓ 认领申请已提交，等待发布者审核！');
+                    window.location.href = '/my-claims';
+                } else {
+                    alert('提交失败：' + (result.message || '未知错误'));
+                }
+            } catch (error) {
+                console.error('提交失败:', error);
+                alert('网络错误，请稍后重试');
+            }
+        });
+    </script>
+</body>
+</html>

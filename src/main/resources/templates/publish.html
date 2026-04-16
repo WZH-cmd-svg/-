@@ -1,0 +1,972 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>发布信息 - 校园失物招领系统</title>
+    <!-- 引入 Font Awesome -->
+    <link rel="stylesheet" th:href="@{/webjars/font-awesome/css/all.min.css}" href="/webjars/font-awesome/css/all.min.css">
+    <!-- 引入 jQuery -->
+    <script src="https://cdn.bootcdn.net/ajax/libs/jquery/3.6.0/jquery.min.js"></script>
+</head>
+<body>
+    <!-- 顶部导航栏 -->
+    <nav class="navbar">
+        <div class="container">
+            <div class="navbar-brand">
+                <a href="/">
+                    <i class="fas fa-graduation-cap"></i>  <!-- 使用 Font Awesome 图标 -->
+                    <span>校园失物招领系统</span>
+                </a>
+            </div>
+            <div class="navbar-menu">
+                <a href="/" class="nav-item"><i class="fas fa-home"></i> 首页</a>
+                <a href="/item/list" class="nav-item"><i class="fas fa-list"></i> 物品列表</a>
+                <a href="/profile" class="nav-item"><i class="fas fa-user"></i> 个人中心</a>
+                <button id="logoutBtn" class="btn btn-outline"><i class="fas fa-sign-out-alt"></i> 退出</button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- 主内容区 -->
+    <div class="main-content">
+        <div class="container">
+            <div class="page-header">
+                <h1 class="page-title"><i class="fas fa-plus-circle"></i> 发布物品信息</h1>
+                <p class="page-subtitle">发布失物或招领信息，帮助更多同学找回物品</p>
+            </div>
+            
+            <div class="publish-card">
+                <!-- 类型选择 -->
+                <div class="type-selector">
+                    <div class="type-option active" data-type="LOST">
+                        <div class="option-icon">
+                            <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <circle cx="12" cy="12" r="10"></circle>
+                                <line x1="12" y1="8" x2="12" y2="12"></line>
+                                <line x1="12" y1="16" x2="12.01" y2="16"></line>
+                            </svg>
+                        </div>
+                        <h3>我丢东西了</h3>
+                        <p>发布失物信息，寻找拾到的好心人</p>
+                    </div>
+                    <div class="type-option" data-type="FOUND">
+                        <div class="option-icon">
+                            <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                                <polyline points="17 8 12 3 7 8"></polyline>
+                                <line x1="12" y1="3" x2="12" y2="15"></line>
+                            </svg>
+                        </div>
+                        <h3>我捡到了</h3>
+                        <p>发布招领信息，等待失主来认领</p>
+                    </div>
+                </div>
+                
+                <!-- 发布表单 -->
+                <form id="publishForm" class="publish-form">
+                    <input type="hidden" id="type" name="type" value="LOST">
+                    
+                    <div class="form-section">
+                        <h3 class="section-title">基本信息</h3>
+                        
+                        <div class="form-group">
+                            <label for="title" class="form-label">物品名称 <span class="required">*</span></label>
+                            <input type="text" id="title" name="title" class="form-control" 
+                                   placeholder="请输入物品名称（如：黑色钱包、学生卡等）" required>
+                        </div>
+                        
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="categoryId" class="form-label">物品类别 <span class="required">*</span></label>
+                                <select id="categoryId" name="categoryId" class="form-control" required>
+                                    <option value="">请选择类别</option>
+                                    <option value="1">书籍资料</option>
+                                    <option value="2">电子产品</option>
+                                    <option value="3">生活用品</option>
+                                    <option value="4">服饰箱包</option>
+                                    <option value="5">证件卡片</option>
+                                    <option value="6">运动用品</option>
+                                    <option value="7">其他</option>
+                                </select>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="isUrgent" class="form-label">紧急程度</label>
+                                <select id="isUrgent" name="isUrgent" class="form-control">
+                                    <option value="0">一般</option>
+                                    <option value="1">紧急（如证件、钥匙等）</option>
+                                </select>
+                            </div>
+                        </div>
+                        
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="lostTime" class="form-label">丢失/拾取时间 <span class="required">*</span></label>
+                                <input type="datetime-local" id="lostTime" name="lostTime" class="form-control" required>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="location" class="form-label">地点 <span class="required">*</span></label>
+                                <input type="text" id="location" name="location" class="form-control" 
+                                       placeholder="如：图书馆三楼、食堂二楼等" required
+                                       list="locationSuggestions" autocomplete="off">
+                                <datalist id="locationSuggestions">
+                                    <option value="图书馆一楼">
+                                    <option value="图书馆二楼">
+                                    <option value="图书馆三楼">
+                                    <option value="图书馆四楼">
+                                    <option value="食堂一楼">
+                                    <option value="食堂二楼">
+                                    <option value="食堂三楼">
+                                    <option value="教学楼 A 栋">
+                                    <option value="教学楼 B 栋">
+                                    <option value="教学楼 C 栋">
+                                    <option value="实验楼">
+                                    <option value="体育馆">
+                                    <option value="篮球场">
+                                    <option value="足球场">
+                                    <option value="学生宿舍 A 区">
+                                    <option value="学生宿舍 B 区">
+                                    <option value="学生宿舍 C 区">
+                                    <option value="校医院">
+                                    <option value="行政楼">
+                                    <option value="信息中心">
+                                    <option value="学生活动中心">
+                                    <option value="操场">
+                                    <option value="停车场">
+                                    <option value="校门口">
+                                </datalist>
+                            </div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="description" class="form-label">物品描述 <span class="required">*</span></label>
+                            <textarea id="description" name="description" class="form-control" rows="5"
+                                      placeholder="请详细描述物品的特征，如品牌、颜色、尺寸、特殊标识等..." required></textarea>
+                        </div>
+                    </div>
+                    
+                    <div class="form-section">
+                        <h3 class="section-title">图片上传</h3>
+                        <p class="section-desc">上传物品图片可以让信息更加直观，提高找回率（最多 5 张）</p>
+                        
+                        <div id="imageUploader"></div>
+                    </div>
+                    
+                    <div class="form-section">
+                        <h3 class="section-title">标签</h3>
+                        <p class="section-desc">添加标签可以帮助快速匹配和搜索（输入后按回车添加）</p>
+                        
+                        <div class="tag-input-container">
+                            <div class="tag-list" id="tagList"></div>
+                            <input type="text" id="tagInput" class="form-control tag-input" 
+                                   placeholder="输入标签后按回车添加，如：钱包、黑色、校园卡">
+                        </div>
+                        
+                        <div class="hot-tags">
+                            <span class="hot-tag-label">热门标签：</span>
+                            <span class="hot-tag" onclick="addTag('钱包')">钱包</span>
+                            <span class="hot-tag" onclick="addTag('手机')">手机</span>
+                            <span class="hot-tag" onclick="addTag('校园卡')">校园卡</span>
+                            <span class="hot-tag" onclick="addTag('钥匙')">钥匙</span>
+                            <span class="hot-tag" onclick="addTag('黑色')">黑色</span>
+                            <span class="hot-tag" onclick="addTag('蓝色')">蓝色</span>
+                        </div>
+                    </div>
+                    
+                    <div class="form-section">
+                        <h3 class="section-title">联系方式</h3>
+                        
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="contactName" class="form-label">联系人 <span class="required">*</span></label>
+                                <input type="text" id="contactName" name="contactName" class="form-control" 
+                                       placeholder="请输入联系人姓名" required>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="contactPhone" class="form-label">联系电话 <span class="required">*</span></label>
+                                <input type="tel" id="contactPhone" name="contactPhone" class="form-control" 
+                                       placeholder="请输入手机号码" pattern="[0-9]{11}" required>
+                            </div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="contactQq" class="form-label">联系 QQ</label>
+                            <input type="text" id="contactQq" name="contactQq" class="form-control" 
+                                   placeholder="请输入 QQ 号码（选填）">
+                        </div>
+                    </div>
+                    
+                    <!-- 提交按钮 -->
+                    <div class="form-actions">
+                        <button type="submit" class="btn btn-primary btn-lg">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+                                <polyline points="22 4 12 14.01 9 11.01"></polyline>
+                            </svg>
+                            立即发布
+                        </button>
+                        <button type="button" class="btn btn-secondary btn-lg" onclick="history.back()">
+                            取消
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 页脚 -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <ul class="footer-links">
+                    <li><a href="#">友情链接</a></li>
+                    <li><a href="#">关于我们</a></li>
+                    <li><a href="#">联系方式</a></li>
+                    <li><a href="#">帮助中心</a></li>
+                </ul>
+                <div class="footer-copyright">
+                    &copy; 2026 校园失物招领系统 版权所有
+                </div>
+            </div>
+        </div>
+    </footer>
+    
+    <!-- 引入组件 -->
+    <script th:src="@{/components/image-uploader.js?v=2}"></script>
+    <script th:src="@{/components/simple-tag-input.js?v=1}"></script>
+    
+    <script>
+        // 全局变量
+        let uploader;
+        let tagManager;
+        const selectedTags = [];
+        
+        // 页面加载完成
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('=== 页面加载完成 ===');
+            console.log('ImageUploader 类是否存在:', typeof ImageUploader);
+            console.log('TagInputManager 类是否存在:', typeof TagInputManager);
+            
+            // 初始化图片上传器
+            try {
+                if (typeof ImageUploader !== 'function') {
+                    console.error('错误：ImageUploader 类未定义！请检查 image-uploader.js 是否正确加载。');
+                    document.getElementById('imageUploader').innerHTML = '<div style="color: red; padding: 20px; border: 2px dashed red;">图片上传组件加载失败，请刷新页面或检查网络</div>';
+                } else {
+                    uploader = new ImageUploader('imageUploader', {
+                        maxFiles: 5,
+                        maxSize: 5,
+                        uploadUrl: '/item/upload',
+                        onUploadComplete: function(fileInfo) {
+                            console.log('图片上传成功:', fileInfo);
+                        },
+                        onFilesChange: function(files) {
+                            console.log('文件列表变化:', files);
+                        }
+                    });
+                    console.log('✓ 图片上传器初始化成功');
+                }
+            } catch (error) {
+                console.error('图片上传器初始化失败:', error);
+                document.getElementById('imageUploader').innerHTML = '<div style="color: red; padding: 20px; border: 2px dashed red;">图片上传器初始化失败：' + error.message + '</div>';
+            }
+            
+            // 初始化标签管理器
+            try {
+                if (typeof TagInputManager !== 'function') {
+                    console.error('错误：TagInputManager 类未定义！请检查 simple-tag-input.js 是否正确加载。');
+                } else {
+                    tagManager = new TagInputManager('#tagInput', '#tagList', {
+                        onTagAdd: function(tag) {
+                            console.log('标签已添加:', tag);
+                            if (!selectedTags.includes(tag)) {
+                                selectedTags.push(tag);
+                            }
+                        },
+                        onTagRemove: function(tag) {
+                            console.log('标签已删除:', tag);
+                            const index = selectedTags.indexOf(tag);
+                            if (index > -1) {
+                                selectedTags.splice(index, 1);
+                            }
+                        }
+                    });
+                    console.log('✓ 标签管理器初始化成功');
+                }
+            } catch (error) {
+                console.error('标签管理器初始化失败:', error);
+            }
+            
+            // 类型切换
+            document.querySelectorAll('.type-option').forEach(option => {
+                option.addEventListener('click', function() {
+                    document.querySelectorAll('.type-option').forEach(o => o.classList.remove('active'));
+                    this.classList.add('active');
+                    document.getElementById('type').value = this.dataset.type;
+                    
+                    // 更新表单提示
+                    const isLost = this.dataset.type === 'LOST';
+                    document.querySelector('[for="lostTime"]').innerHTML = 
+                        (isLost ? '丢失' : '拾取') + '时间 <span class="required">*</span>';
+                    document.querySelector('[for="location"]').innerHTML = 
+                        (isLost ? '丢失' : '拾取') + '地点 <span class="required">*</span>';
+                });
+            });
+            
+            // 自动填充联系人信息
+            autoFillContactInfo();
+            
+            // 表单提交
+            document.getElementById('publishForm').addEventListener('submit', async function(e) {
+                e.preventDefault();
+                
+                // 检查是否已登录
+                const currentUser = await checkLogin();
+                if (!currentUser) {
+                    showMessage('请先登录', 'error');
+                    setTimeout(() => {
+                        window.location.href = '/login';
+                    }, 1500);
+                    return;
+                }
+                
+                // 验证图片
+                const uploadedImages = uploader.getFiles();
+                if (uploadedImages.length === 0) {
+                    showMessage('请至少上传一张图片', 'error');
+                    return;
+                }
+                
+                // 收集表单数据
+                const formData = {
+                    title: document.getElementById('title').value.trim(),
+                    description: document.getElementById('description').value.trim(),
+                    categoryId: parseInt(document.getElementById('categoryId').value),
+                    type: document.getElementById('type').value,
+                    location: document.getElementById('location').value.trim(),
+                    lostTime: document.getElementById('lostTime').value,
+                    contactName: document.getElementById('contactName').value.trim(),
+                    contactPhone: document.getElementById('contactPhone').value.trim(),
+                    contactQq: document.getElementById('contactQq').value.trim(),
+                    isUrgent: parseInt(document.getElementById('isUrgent').value),
+                    images: uploadedImages.map(img => ({
+                        url: img.url,
+                        thumbnailUrl: img.thumbnailUrl
+                    })),
+                    tags: selectedTags
+                };
+                
+                // 验证必填项
+                if (!formData.title || !formData.categoryId || !formData.location || 
+                    !formData.lostTime || !formData.contactName || !formData.contactPhone) {
+                    showMessage('请填写所有必填项', 'error');
+                    return;
+                }
+                
+                // 提交
+                try {
+                    const response = await fetch('/item/api/publish', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify(formData)
+                    });
+                    
+                    const result = await response.json();
+                    
+                    if (result.code === 0 || result.code === 200) {
+                        showMessage('发布成功！', 'success');
+                        // 跳转到物品详情页（使用 location.replace 避免浏览器后退）
+                        setTimeout(() => {
+                            if (result.data && result.data.id) {
+                                const itemId = result.data.id;
+                                console.log('跳转到物品详情页，ID:', itemId);
+                                // 使用 location.replace 确保使用当前 Session
+                                window.location.replace(`/item/${itemId}`);
+                            } else {
+                                console.log('未获取到物品 ID，跳转到列表页');
+                                window.location.replace('/item/list');
+                            }
+                        }, 1000);
+                    } else {
+                        showMessage(result.message || '发布失败', 'error');
+                    }
+                } catch (error) {
+                    console.error('提交失败:', error);
+                    showMessage('网络错误，请稍后重试', 'error');
+                }
+            });
+            
+            // 退出登录
+            document.getElementById('logoutBtn').addEventListener('click', async function() {
+                if (!confirm('确定要退出登录吗？')) return;
+                
+                try {
+                    await fetch('/user/api/logout', { method: 'POST' });
+                    window.location.href = '/';
+                } catch (error) {
+                    console.error('退出失败:', error);
+                }
+            });
+        });
+        
+        // 添加标签
+        function addTag(tag) {
+            console.log('尝试添加标签:', tag);
+            if (!tagManager) {
+                console.error('tagManager 未初始化，无法添加标签');
+                return;
+            }
+            if (!selectedTags.includes(tag)) {
+                selectedTags.push(tag);
+                try {
+                    tagManager.addTag(tag);
+                    console.log('✓ 标签添加成功:', tag);
+                } catch (error) {
+                    console.error('添加标签失败:', error);
+                }
+            }
+        }
+        
+        // 检查登录状态
+        async function checkLogin() {
+            try {
+                const response = await fetch('/user/api/info');
+                const result = await response.json();
+                if (result.code === 0 || result.code === 200) {
+                    return result.data;
+                }
+                return null;
+            } catch (error) {
+                console.error('检查登录状态失败:', error);
+                return null;
+            }
+        }
+        
+        // 自动填充联系人信息
+        async function autoFillContactInfo() {
+            const userInfo = await checkLogin();
+            if (userInfo) {
+                // 填充联系人姓名
+                if (userInfo.name) {
+                    document.getElementById('contactName').value = userInfo.name;
+                }
+                // 填充联系电话
+                if (userInfo.phone) {
+                    document.getElementById('contactPhone').value = userInfo.phone;
+                }
+                // QQ 字段暂时不填充（用户实体中没有 qq 字段）
+                console.log('✓ 已自动填充联系人信息：', userInfo.name, userInfo.phone);
+            }
+        }
+        
+        // 显示消息
+        function showMessage(message, type = 'info') {
+            const toast = document.createElement('div');
+            const colors = {
+                success: '#52c41a',
+                error: '#f5222d',
+                warning: '#faad14',
+                info: '#1890ff'
+            };
+            
+            toast.textContent = message;
+            toast.style.cssText = `
+                position: fixed;
+                top: 20px;
+                right: 20px;
+                background: ${colors[type]};
+                color: #fff;
+                padding: 12px 24px;
+                border-radius: 8px;
+                box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+                z-index: 10000;
+                animation: slideInRight 0.3s ease;
+            `;
+            
+            document.body.appendChild(toast);
+            
+            setTimeout(() => {
+                toast.style.animation = 'slideOutRight 0.3s ease';
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+    </script>
+    
+    <style>
+        /* 定义 CSS 变量，符合设计规范 */
+        :root {
+            --primary-color: #1890ff;  /* 科技蓝 */
+            --success-color: #52c41a;  /* 成功绿 */
+            --warning-color: #faad14;  /* 警告橙 */
+            --error-color: #f5222d;  /* 错误红 */
+            --gradient-bg: linear-gradient(135deg, #667eea 0%, #764ba2 100%);  /* 紫色渐变 */
+        }
+        
+        /* 页面样式 */
+        body {
+            margin: 0;
+            font-family: 'Microsoft YaHei', Arial, sans-serif;
+            background: #f0f2f5;  /* 修改为浅灰背景 */
+            min-height: 100vh;
+        }
+        
+        .navbar {
+            background: white;  /* 修改为白色背景 */
+            backdrop-filter: blur(10px);
+            box-shadow: 0 2px 20px rgba(0,0,0,0.1);
+            padding: 1rem 0;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+        
+        .navbar .container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 2rem;
+        }
+        
+        .navbar-brand a {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #1890ff;  /* 修改为主题蓝色 */
+            text-decoration: none;
+        }
+        
+        .navbar-menu {
+            display: flex;
+            gap: 1.5rem;
+            align-items: center;
+        }
+        
+        .nav-item {
+            color: #333;
+            text-decoration: none;
+            font-weight: 500;
+            transition: all 0.3s;
+        }
+        
+        .nav-item:hover {
+            color: #1890ff;  /* 修改为主题蓝色 */
+        }
+        
+        .main-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 3rem 2rem;
+        }
+        
+        .page-header {
+            text-align: center;
+            margin-bottom: 3rem;
+            color: #fff;
+        }
+        
+        .page-title {
+            font-size: 2.5rem;  /* 修改为 2.5rem */
+            margin: 0;
+            font-weight: bold;
+            color: #1890ff;  /* 修改为主题蓝色 */
+            text-align: center;
+            margin-bottom: 1rem;
+        }
+        
+        .page-subtitle {
+            font-size: 1.2rem;  /* 修改为 1.2rem */
+            color: #666;
+            margin-top: 0.5rem;
+            text-align: center;
+        }
+        
+        .publish-card {
+            background: #fff;
+            border-radius: 15px;  /* 修改为 15px */
+            padding: 3rem;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+        
+        .type-selector {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 2rem;
+            margin-bottom: 3rem;
+        }
+        
+        .type-option {
+            border: 3px solid #e8e8e8;
+            border-radius: 15px;
+            padding: 2rem;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .type-option:hover {
+            transform: translateY(-5px);
+            border-color: #1890ff;  /* 修改为主题蓝色 */
+            box-shadow: 0 10px 30px rgba(24,144,255,0.2);
+        }
+        
+        .type-option.active {
+            background: linear-gradient(135deg, #1890ff 0%, #40a9ff 100%);  /* 修改为主题蓝色渐变 */
+            color: #fff;
+            border-color: transparent;
+        }
+        
+        .type-option.active .option-icon svg {
+            stroke: #fff;
+        }
+        
+        .type-option.active h3,
+        .type-option.active p {
+            color: #fff;
+        }
+        
+        .option-icon {
+            margin-bottom: 1rem;
+        }
+        
+        .option-icon svg {
+            stroke: #1890ff;  /* 修改为主题蓝色 */
+            transition: all 0.3s;
+        }
+        
+        .type-option h3 {
+            margin: 0 0 0.5rem 0;
+            font-size: 1.3rem;
+        }
+        
+        .type-option p {
+            margin: 0;
+            font-size: 0.9rem;
+            opacity: 0.8;
+        }
+        
+        .form-section {
+            margin-bottom: 2.5rem;
+        }
+        
+        .section-title {
+            font-size: 1.5rem;
+            margin: 0 0 1rem 0;
+            color: #333;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .section-desc {
+            color: #999;
+            font-size: 0.9rem;
+            margin-bottom: 1rem;
+        }
+        
+        .form-row {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1.5rem;
+        }
+        
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+        
+        .form-label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+            color: #333;
+        }
+        
+        .required {
+            color: #f5222d;
+        }
+        
+        .form-control {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            border: 2px solid #e8e8e8;
+            border-radius: 10px;
+            font-size: 1rem;
+            transition: all 0.3s;
+            box-sizing: border-box;
+        }
+        
+        .form-control:focus {
+            outline: none;
+            border-color: #1890ff;  /* 修改为主题蓝色 */
+            box-shadow: 0 0 0 3px rgba(24,144,255,0.1);  /* 修改为蓝色阴影 */
+        }
+        
+        textarea.form-control {
+            resize: vertical;
+            min-height: 120px;
+        }
+        
+        .tag-input-container {
+            border: 2px solid #e8e8e8;
+            border-radius: 10px;
+            padding: 0.75rem;
+            min-height: 50px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            margin-bottom: 1rem;
+        }
+        
+        .tag-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+        
+        .tag {
+            background: linear-gradient(135deg, #1890ff 0%, #40a9ff 100%);  /* 修改为主题蓝色 */
+            color: #fff;
+            padding: 0.4rem 0.8rem;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            gap: 0.3rem;
+        }
+        
+        .tag .remove {
+            cursor: pointer;
+            opacity: 0.8;
+            transition: all 0.3s;
+        }
+        
+        .tag .remove:hover {
+            opacity: 1;
+        }
+        
+        .tag-input {
+            border: none;
+            flex: 1;
+            min-width: 150px;
+        }
+        
+        .tag-input:focus {
+            outline: none;
+        }
+        
+        .tag-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 10px;
+            min-height: 30px;
+        }
+        
+        .tag-item {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: linear-gradient(135deg, #1890ff 0%, #40a9ff 100%);  /* 修改为主题蓝色 */
+            color: white;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 14px;
+            animation: tagSlideIn 0.3s ease;
+        }
+        
+        .tag-remove {
+            background: transparent;
+            border: none;
+            color: white;
+            font-size: 18px;
+            cursor: pointer;
+            padding: 0 4px;
+            line-height: 1;
+        }
+        
+        .tag-remove:hover {
+            color: #ffcccc;
+        }
+        
+        @keyframes tagSlideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .hot-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            align-items: center;
+        }
+        
+        .hot-tag-label {
+            color: #999;
+            font-size: 0.9rem;
+        }
+        
+        .hot-tag {
+            background: #f5f5f5;
+            color: #1890ff;  /* 修改为主题蓝色 */
+            padding: 0.4rem 0.8rem;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            border: 1px solid transparent;
+        }
+        
+        .hot-tag:hover {
+            background: #1890ff;  /* 修改为主题蓝色 */
+            color: #fff;
+            transform: translateY(-2px);
+        }
+        
+        .form-actions {
+            display: flex;
+            gap: 1rem;
+            margin-top: 2rem;
+            padding-top: 2rem;
+            border-top: 2px solid #e8e8e8;
+        }
+        
+        .btn {
+            padding: 0.75rem 2rem;
+            border-radius: 25px;
+            font-size: 1rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s;
+            border: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            text-decoration: none;
+        }
+        
+        .btn-lg {
+            padding: 1rem 3rem;
+            font-size: 1.1rem;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, #1890ff 0%, #40a9ff 100%);  /* 修改为主题蓝色 */
+            color: #fff;
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(24,144,255,0.4);  /* 修改为蓝色阴影 */
+        }
+        
+        .btn-secondary {
+            background: #f5f5f5;
+            color: #333;
+        }
+        
+        .btn-secondary:hover {
+            background: #e8e8e8;
+        }
+        
+        .btn-outline {
+            background: transparent;
+            border: 2px solid var(--primary-color);  /* 使用主题色 */
+            color: var(--primary-color);
+        }
+        
+        .btn-outline:hover {
+            background: var(--primary-color);
+            color: #fff;
+        }
+        
+        .footer {
+            background: #001529;  /* 深色背景 */
+            color: white;
+            text-align: center;
+            padding: 2rem 0;
+            margin-top: 3rem;
+        }
+        
+        .footer-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 2rem;
+        }
+        
+        .footer-links {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+            display: flex;
+            gap: 1.5rem;
+        }
+        
+        .footer-links a {
+            color: rgba(255,255,255,0.8);
+            text-decoration: none;
+            transition: all 0.3s;
+        }
+        
+        .footer-links a:hover {
+            color: white;
+        }
+        
+        .footer-copyright {
+            color: rgba(255,255,255,0.6);
+            font-size: 0.9rem;
+        }
+        
+        @media (max-width: 768px) {
+            .navbar .container {
+                flex-direction: column;
+                gap: 1rem;
+            }
+            
+            .navbar-menu {
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+            
+            .type-selector {
+                grid-template-columns: 1fr;
+            }
+            
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+            
+            .form-actions {
+                flex-direction: column;
+            }
+            
+            .btn {
+                width: 100%;
+                justify-content: center;
+            }
+            
+            .footer-content {
+                flex-direction: column;
+                gap: 1rem;
+            }
+        }
+    </style>
+</body>
+</html>

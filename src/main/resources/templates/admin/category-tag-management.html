@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>分类标签管理 - 后台管理</title>
+    <link rel="stylesheet" th:href="@{/webjars/bootstrap/css/bootstrap.min.css}">
+    <link rel="stylesheet" th:href="@{/webjars/font-awesome/css/all.min.css}">
+    <style>
+        :root {
+            --primary-color: #1890ff;
+            --sidebar-bg: #001529;
+            --header-bg: #001529;
+            --content-bg: #f0f2f5;
+            --sidebar-width: 250px;
+            --header-height: 60px;
+        }
+        
+        body {
+            font-family: 'Microsoft YaHei', Arial, sans-serif;
+            background: var(--content-bg);
+            min-height: 100vh;
+            margin: 0;
+        }
+        
+        .admin-wrapper {
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+        
+        .admin-header {
+            background: var(--header-bg);
+            height: var(--header-height);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 24px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 1000;
+        }
+        
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+        
+        .logo {
+            color: white;
+            font-size: 1.5rem;
+            font-weight: bold;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+        
+        .header-btn {
+            color: rgba(255, 255, 255, 0.85);
+            text-decoration: none;
+            padding: 8px 16px;
+            border-radius: 4px;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .header-btn:hover {
+            color: white;
+            background: rgba(255, 255, 255, 0.1);
+        }
+        
+        .notification-icon {
+            position: relative;
+        }
+        
+        .notification-badge {
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            background: #ff4d4f;
+            color: white;
+            border-radius: 10px;
+            padding: 2px 6px;
+            font-size: 0.7rem;
+        }
+        
+        .user-avatar {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: #1890ff;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+        }
+        
+        .admin-body {
+            display: flex;
+            margin-top: var(--header-height);
+            min-height: calc(100vh - var(--header-height));
+        }
+        
+        .admin-sidebar {
+            width: var(--sidebar-width);
+            background: var(--sidebar-bg);
+            box-shadow: 2px 0 8px rgba(0, 0, 0, 0.15);
+            position: fixed;
+            left: 0;
+            top: var(--header-height);
+            bottom: 0;
+            overflow-y: auto;
+            z-index: 999;
+        }
+        
+        .sidebar-menu {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+        
+        .sidebar-menu li a {
+            display: block;
+            padding: 15px 24px;
+            color: rgba(255, 255, 255, 0.65);
+            text-decoration: none;
+            transition: all 0.3s;
+            font-size: 14px;
+        }
+        
+        .sidebar-menu li a:hover {
+            color: white;
+            background: rgba(255, 255, 255, 0.08);
+        }
+        
+        .sidebar-menu li a.active {
+            background: #1890ff;
+            color: white;
+        }
+        
+        .sidebar-menu li a i {
+            margin-right: 10px;
+            width: 20px;
+            text-align: center;
+        }
+        
+        .admin-content {
+            flex: 1;
+            margin-left: var(--sidebar-width);
+            padding: 24px;
+        }
+        
+        .breadcrumb {
+            background: transparent;
+            padding: 0;
+            margin-bottom: 24px;
+            font-size: 14px;
+        }
+        
+        .breadcrumb-item a {
+            color: #666;
+            text-decoration: none;
+        }
+        
+        .breadcrumb-item.active {
+            color: #999;
+        }
+        
+        .content-card {
+            background: white;
+            border-radius: 15px;
+            padding: 24px;
+            box-shadow: 0 1px 4px rgba(0, 0, 0, 0.1);
+            margin-bottom: 24px;
+        }
+        
+        .content-card h4 {
+            color: #333;
+            margin-bottom: 20px;
+            font-weight: 600;
+        }
+        
+        .table thead {
+            background: #f5f7fa;
+        }
+        
+        .table thead th {
+            border: none;
+            padding: 15px;
+            color: #333;
+            font-weight: 600;
+        }
+        
+        .table tbody tr {
+            transition: all 0.3s;
+        }
+        
+        .table tbody tr:hover {
+            background: #f5f7fa;
+        }
+        
+        .badge {
+            padding: 5px 10px;
+            border-radius: 12px;
+            font-size: 12px;
+        }
+        
+        @media (max-width: 768px) {
+            .admin-sidebar {
+                width: 0;
+                overflow: hidden;
+            }
+            
+            .admin-content {
+                margin-left: 0;
+            }
+            
+            .mobile-menu-btn {
+                display: block;
+            }
+        }
+        
+        .mobile-menu-btn {
+            display: none;
+            background: none;
+            border: none;
+            color: white;
+            font-size: 1.5rem;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+    <div class="admin-wrapper">
+        <header class="admin-header">
+            <div class="header-left">
+                <button class="mobile-menu-btn" onclick="toggleSidebar()">
+                    <i class="fas fa-bars"></i>
+                </button>
+                <a href="/admin" class="logo">
+                    <i class="fas fa-box"></i>
+                    <span>后台管理系统</span>
+                </a>
+            </div>
+            <div class="header-right">
+                <a href="/" class="header-btn">
+                    <i class="fas fa-home"></i>
+                    <span>返回前台</span>
+                </a>
+                <a href="/admin/messages" class="header-btn notification-icon">
+                    <i class="fas fa-bell"></i>
+                    <span class="notification-badge">3</span>
+                </a>
+                <div class="user-avatar" title="管理员">
+                    <i class="fas fa-user"></i>
+                </div>
+            </div>
+        </header>
+
+        <div class="admin-body">
+            <nav class="admin-sidebar">
+                <ul class="sidebar-menu">
+                    <li><a href="/admin"><i class="fas fa-tachometer-alt"></i><span>Dashboard</span></a></li>
+                    <li><a href="/admin/users"><i class="fas fa-users"></i><span>用户管理</span></a></li>
+                    <li><a href="/admin/item-management"><i class="fas fa-box-open"></i><span>物品管理</span></a></li>
+                    <li><a href="/admin/categories" class="active"><i class="fas fa-tags"></i><span>分类标签管理</span></a></li>
+                    <li><a href="/admin/reports"><i class="fas fa-exclamation-triangle"></i><span>举报处理</span></a></li>
+                    <li><a href="/admin/statistics"><i class="fas fa-chart-line"></i><span>数据统计</span></a></li>
+                    <li><a href="/admin/settings"><i class="fas fa-cog"></i><span>系统设置</span></a></li>
+                </ul>
+            </nav>
+
+            <div class="admin-content">
+                <!-- 面包屑导航 -->
+                <nav aria-label="breadcrumb" class="breadcrumb">
+                    <ol class="breadcrumb">
+                        <li class="breadcrumb-item"><a href="/admin">首页</a></li>
+                        <li class="breadcrumb-item active">分类标签管理</li>
+                    </ol>
+                </nav>
+
+                <!-- 分类管理 -->
+                <div class="content-card">
+                    <h4><i class="fas fa-tags"></i> 分类管理</h4>
+                    <button class="btn btn-primary mb-3" onclick="openAddCategoryModal()">
+                        <i class="fas fa-plus"></i> 添加分类
+                    </button>
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>分类名称</th>
+                                    <th>父分类</th>
+                                    <th>排序</th>
+                                    <th>图标</th>
+                                    <th>创建时间</th>
+                                    <th>操作</th>
+                                </tr>
+                            </thead>
+                            <tbody id="categoryTableBody">
+                                <tr><td colspan="7" class="text-center text-muted">加载中...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- 标签管理 -->
+                <div class="content-card">
+                    <h4><i class="fas fa-bookmark"></i> 标签管理</h4>
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <input type="text" id="searchTagInput" class="form-control" placeholder="搜索标签...">
+                        </div>
+                        <div class="col-md-4">
+                            <button class="btn btn-primary" onclick="searchTags()">
+                                <i class="fas fa-search"></i> 搜索
+                            </button>
+                        </div>
+                        <div class="col-md-2">
+                            <button class="btn btn-success" onclick="openAddTagModal()">
+                                <i class="fas fa-plus"></i> 添加
+                            </button>
+                        </div>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>标签名称</th>
+                                    <th>使用次数</th>
+                                    <th>是否热门</th>
+                                    <th>创建时间</th>
+                                    <th>操作</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tagTableBody">
+                                <tr><td colspan="6" class="text-center text-muted">加载中...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <nav><ul class="pagination justify-content-center" id="tagPagination"></ul></nav>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="categoryModal">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="categoryModalTitle">添加分类</h5>
+                    <button type="button" class="close" data-dismiss="modal"><span>&times;</span></button>
+                </div>
+                <div class="modal-body">
+                    <input type="hidden" id="categoryId">
+                    <div class="form-group"><label>分类名称</label><input type="text" id="categoryName" class="form-control"></div>
+                    <div class="form-group"><label>父分类</label><select id="parentCategory" class="form-control"><option value="0">无</option></select></div>
+                    <div class="form-group"><label>排序</label><input type="number" id="sortOrder" class="form-control" value="0"></div>
+                    <div class="form-group"><label>图标</label><input type="text" id="categoryIcon" class="form-control" value="fa-tag"></div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-dismiss="modal">取消</button>
+                    <button type="button" class="btn btn-primary" onclick="saveCategory()">保存</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="tagModal">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="tagModalTitle">添加标签</h5>
+                    <button type="button" class="close" data-dismiss="modal"><span>&times;</span></button>
+                </div>
+                <div class="modal-body">
+                    <input type="hidden" id="tagId">
+                    <div class="form-group"><label>标签名称</label><input type="text" id="tagName" class="form-control"></div>
+                    <div class="form-group"><label>设为热门</label><input type="checkbox" id="isHotTag"></div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-dismiss="modal">取消</button>
+                    <button type="button" class="btn btn-primary" onclick="saveTag()">保存</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script th:src="@{/webjars/jquery/jquery.min.js}"></script>
+    <script th:src="@{/webjars/bootstrap/js/bootstrap.bundle.min.js}"></script>
+    <script>
+        let currentTagPage = 1;
+        $(document).ready(function() { loadCategories(); loadTags(1); });
+        function toggleSidebar() { const sidebar = document.querySelector('.admin-sidebar'); sidebar.style.width = sidebar.style.width === '0px' ? '250px' : '0px'; }
+        function loadCategories() {
+            $.ajax({ url: '/category/api/list', method: 'GET', success: function(response) {
+                const isSuccess = response.code === 200 || response.code === 'success' || response.message === 'success';
+                if (isSuccess && response.data) {
+                    renderCategoryTable(response.data); loadParentCategories(response.data);
+                } else { $('#categoryTableBody').html('<tr><td colspan="7" class="text-center text-danger">加载失败</td></tr>'); }
+            }, error: function(err) { console.error(err); $('#categoryTableBody').html('<tr><td colspan="7" class="text-center text-danger">加载失败</td></tr>'); } });
+        }
+        function renderCategoryTable(categories) {
+            let html = '';
+            if (categories && categories.length > 0) {
+                categories.forEach(cat => { html += `<tr><td>${cat.id}</td><td>${cat.name}</td><td>${cat.parentId === 0 ? '-' : cat.parentId}</td><td>${cat.sortOrder || 0}</td><td><i class="fas ${cat.icon || 'fa-tag'}"></i></td><td>${new Date(cat.createdTime).toLocaleDateString()}</td><td><button class="btn btn-sm btn-info" onclick="editCategory(${cat.id})"><i class="fas fa-edit"></i></button><button class="btn btn-sm btn-danger" onclick="deleteCategory(${cat.id})"><i class="fas fa-trash"></i></button></td></tr>`; });
+            } else { html = '<tr><td colspan="7" class="text-center text-muted">暂无数据</td></tr>'; }
+            $('#categoryTableBody').html(html);
+        }
+        function loadParentCategories(categories) {
+            let options = '<option value="0">无</option>';
+            categories.forEach(cat => { if (cat.parentId === 0) options += `<option value="${cat.id}">${cat.name}</option>`; });
+            $('#parentCategory').html(options);
+        }
+        function openAddCategoryModal() { $('#categoryId').val(''); $('#categoryName').val(''); $('#parentCategory').val('0'); $('#sortOrder').val('0'); $('#categoryIcon').val('fa-tag'); $('#categoryModalTitle').text('添加分类'); $('#categoryModal').modal('show'); }
+        function editCategory(id) { alert('编辑功能开发中...'); }
+        function saveCategory() {
+            const id = $('#categoryId').val(); const name = $('#categoryName').val(); const parentId = $('#parentCategory').val(); const sortOrder = $('#sortOrder').val(); const icon = $('#categoryIcon').val();
+            if (!name) { alert('请输入分类名称'); return; }
+            $.ajax({ url: id ? `/admin/api/categories/${id}` : '/admin/api/categories', method: id ? 'PUT' : 'POST', contentType: 'application/json', data: JSON.stringify({ name, parentId: parseInt(parentId), sortOrder: parseInt(sortOrder), icon }),
+                success: function(response) { const isSuccess = response.code === 200 || response.code === 'success' || response.message === 'success'; if (isSuccess) { alert('保存成功'); $('#categoryModal').modal('hide'); loadCategories(); } else alert(response.message || '保存失败'); },
+                error: function() { alert('保存失败，请重试'); }
+            });
+        }
+        function deleteCategory(id) {
+            if (confirm('确定删除该分类吗？')) {
+                $.ajax({ url: `/admin/api/categories/${id}`, method: 'DELETE', success: function(response) { const isSuccess = response.code === 200 || response.code === 'success' || response.message === 'success'; if (isSuccess) { alert('删除成功'); loadCategories(); } else alert(response.message || '删除失败'); }, error: function() { alert('删除失败，请重试'); } });
+            }
+        }
+        function loadTags(page) {
+            const search = $('#searchTagInput').val();
+            $.ajax({ url: '/tag/api/list', method: 'GET', data: { page: page - 1, size: 10, search }, success: function(response) {
+                const isSuccess = response.code === 200 || response.code === 'success' || response.message === 'success';
+                if (isSuccess && response.data) {
+                    const data = response.data; const tags = data.content || data.list || [];
+                    renderTagTable(tags); renderTagPagination(data);
+                    currentTagPage = (data.number !== undefined ? data.number : (data.pageNum || 0)) + 1;
+                } else { $('#tagTableBody').html('<tr><td colspan="6" class="text-center text-danger">加载失败</td></tr>'); }
+            }, error: function(err) { console.error(err); $('#tagTableBody').html('<tr><td colspan="6" class="text-center text-danger">加载失败</td></tr>'); } });
+        }
+        function renderTagTable(tags) {
+            let html = '';
+            if (tags && tags.length > 0) {
+                tags.forEach(tag => { const hotBadge = tag.isHot === 1 ? '<span class="badge badge-danger">热门</span>' : '<span class="badge badge-secondary">普通</span>';
+                    html += `<tr><td>${tag.id}</td><td>${tag.name}</td><td>${tag.usageCount || 0}</td><td>${hotBadge}</td><td>${new Date(tag.createdTime).toLocaleDateString()}</td><td><button class="btn btn-sm btn-info" onclick="editTag(${tag.id})"><i class="fas fa-edit"></i></button><button class="btn btn-sm btn-danger" onclick="deleteTag(${tag.id})"><i class="fas fa-trash"></i></button></td></tr>`; });
+            } else { html = '<tr><td colspan="6" class="text-center text-muted">暂无数据</td></tr>'; }
+            $('#tagTableBody').html(html);
+        }
+        function renderTagPagination(data) {
+            const pageNum = data.number !== undefined ? data.number : (data.pageNum || 0);
+            let html = `<li class="page-item ${pageNum === 0 ? 'disabled' : ''}"><a class="page-link" href="#" onclick="loadTags(${pageNum}); return false;">上一页</a></li>`;
+            for (let i = 1; i <= data.totalPages; i++) { html += `<li class="page-item ${i === pageNum + 1 ? 'active' : ''}"><a class="page-link" href="#" onclick="loadTags(${i}); return false;">${i}</a></li>`; }
+            html += `<li class="page-item ${pageNum === data.totalPages - 1 ? 'disabled' : ''}"><a class="page-link" href="#" onclick="loadTags(${pageNum + 2}); return false;">下一页</a></li>`;
+            $('#tagPagination').html(html);
+        }
+        function searchTags() { loadTags(1); }
+        function openAddTagModal() { $('#tagId').val(''); $('#tagName').val(''); $('#isHotTag').prop('checked', false); $('#tagModalTitle').text('添加标签'); $('#tagModal').modal('show'); }
+        function editTag(id) { alert('编辑功能开发中...'); }
+        function saveTag() {
+            const id = $('#tagId').val(); const name = $('#tagName').val(); const isHot = $('#isHotTag').is(':checked') ? 1 : 0;
+            if (!name) { alert('请输入标签名称'); return; }
+            $.ajax({ url: id ? `/tag/api/tags/${id}` : '/tag/api/tags', method: id ? 'PUT' : 'POST', contentType: 'application/json', data: JSON.stringify({ name, isHot }),
+                success: function(response) { const isSuccess = response.code === 200 || response.code === 'success' || response.message === 'success'; if (isSuccess) { alert('保存成功'); $('#tagModal').modal('hide'); loadTags(currentTagPage); } else alert(response.message || '保存失败'); },
+                error: function() { alert('保存失败，请重试'); }
+            });
+        }
+        function deleteTag(id) {
+            if (confirm('确定删除该标签吗？')) {
+                $.ajax({ url: `/tag/api/tags/${id}`, method: 'DELETE', success: function(response) { const isSuccess = response.code === 200 || response.code === 'success' || response.message === 'success'; if (isSuccess) { alert('删除成功'); loadTags(currentTagPage); } else alert(response.message || '删除失败'); }, error: function() { alert('删除失败，请重试'); } });
+            }
+        }
+    </script>
+</body>
+</html>

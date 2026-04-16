@@ -1,0 +1,1802 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>物品详情 - 校园失物招领系统</title>
+    <link rel="stylesheet" href="/webjars/bootstrap/5.3.0/css/bootstrap.min.css">
+    <link rel="stylesheet" href="/webjars/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-color: #667eea;
+            --secondary-color: #764ba2;
+            --success-color: #11998e;
+            --warning-color: #f093fb;
+            --danger-color: #ff6b6b;
+            --info-color: #4facfe;
+        }
+        
+        body {
+            background: #f0f2f5;  /* 修改为浅灰背景 */
+            min-height: 100vh;
+            padding-bottom: 3rem;
+        }
+        
+        .navbar {
+            background: rgba(255, 255, 255, 0.95) !important;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 2px 20px rgba(0,0,0,0.1);
+        }
+        
+        .navbar-brand {
+            color: var(--primary-color) !important;
+        }
+        
+        .detail-container {
+            max-width: 1400px;
+            margin: 2rem auto;
+            padding: 0 2rem;
+        }
+        
+        .detail-card {
+            background: #fff;
+            border-radius: 20px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+            margin-bottom: 2rem;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            min-height: 600px;
+        }
+        
+        /* 左侧图片区 */
+        .detail-image-section {
+            width: 100%;
+            height: 700px;
+            background: #f8f9fa;
+            position: relative;
+            display: flex;
+            gap: 1rem;
+            padding: 1rem;
+        }
+        
+        .carousel-wrapper {
+            flex: 1;
+            position: relative;
+        }
+        
+        .carousel-container {
+            position: relative;
+            width: 100%;
+            height: 600px;
+            background: #fff;
+            border-radius: 15px;
+            overflow: hidden;
+        }
+        
+        .carousel-item {
+            height: 600px;
+            background: #fff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: transform 0.6s ease-in-out;
+        }
+        
+        .carousel-item img {
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain;
+        }
+        
+        /* 缩略图列表 */
+        .thumbnail-list {
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+            width: 80px;
+        }
+        
+        .thumbnail-item {
+            width: 80px;
+            height: 80px;
+            border-radius: 10px;
+            overflow: hidden;
+            cursor: pointer;
+            border: 2px solid transparent;
+            transition: all 0.3s;
+            background: #fff;
+        }
+        
+        .thumbnail-item:hover {
+            border-color: var(--primary-color);
+            transform: scale(1.05);
+        }
+        
+        .thumbnail-item.active {
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.2);
+        }
+        
+        .thumbnail-item img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        
+        .carousel-control-prev,
+        .carousel-control-next {
+            width: 50px;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+        
+        .carousel-container:hover .carousel-control-prev,
+        .carousel-container:hover .carousel-control-next {
+            opacity: 1;
+        }
+        
+        .carousel-control-prev-icon,
+        .carousel-control-next-icon {
+            background-color: rgba(0,0,0,0.5);
+            border-radius: 50%;
+            padding: 1rem;
+        }
+        
+        .no-image {
+            font-size: 8rem;
+            color: #dee2e6;
+        }
+        
+        /* 右侧信息区 */
+        .detail-info-section {
+            padding: 2.5rem;
+            display: flex;
+            flex-direction: column;
+            overflow-y: auto;
+            max-height: 700px;
+        }
+        
+        .detail-info {
+            padding: 0;
+        }
+        
+        .detail-header {
+            margin-bottom: 2rem;
+            padding-bottom: 1.5rem;
+            border-bottom: 2px solid #e9ecef;
+        }
+        
+        .item-title {
+            font-size: 2rem;
+            font-weight: 700;
+            color: #212529;
+            margin-bottom: 1rem;
+        }
+        
+        .item-meta {
+            display: flex;
+            gap: 1.5rem;
+            flex-wrap: wrap;
+            margin-top: 1rem;
+        }
+        
+        .meta-item {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            color: #6c757d;
+            font-size: 0.95rem;
+        }
+        
+        .meta-item i {
+            color: var(--primary-color);
+        }
+        
+        .type-badge {
+            display: inline-block;
+            padding: 0.5rem 1.5rem;
+            border-radius: 25px;
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+        
+        .type-badge.lost {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: #fff;
+        }
+        
+        .type-badge.found {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            color: #fff;
+        }
+        
+        .urgent-badge {
+            display: inline-block;
+            padding: 0.5rem 1.5rem;
+            background: linear-gradient(135deg, #ff6b6b 0%, #ee5a6f 100%);
+            color: #fff;
+            border-radius: 25px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+        
+        .detail-section {
+            margin-bottom: 2rem;
+        }
+        
+        .section-title {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: #212529;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .section-title i {
+            color: var(--primary-color);
+        }
+        
+        .item-description {
+            line-height: 1.8;
+            color: #495057;
+            white-space: pre-wrap;
+        }
+        
+        .tags-container {
+            display: flex;
+            gap: 0.75rem;
+            flex-wrap: wrap;
+        }
+        
+        .tag-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.5rem 1.2rem;
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            color: #495057;
+            border-radius: 25px;
+            font-size: 0.9rem;
+            transition: all 0.3s;
+        }
+        
+        .tag-pill:hover {
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+            color: #fff;
+            transform: translateY(-2px);
+        }
+        
+        /* 发布者信息 */
+        .publisher-card {
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            border-radius: 15px;
+            padding: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 1.5rem;
+        }
+        
+        .publisher-avatar {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #fff;
+            font-size: 2rem;
+            font-weight: 700;
+        }
+        
+        .publisher-info {
+            flex: 1;
+        }
+        
+        .publisher-name {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: #212529;
+            margin-bottom: 0.5rem;
+        }
+        
+        .publisher-detail {
+            display: flex;
+            gap: 1.5rem;
+            color: #6c757d;
+            font-size: 0.9rem;
+        }
+        
+        .publisher-detail-item {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        /* 悬浮操作栏 */
+        .floating-action-bar {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            background: #fff;
+            border-radius: 15px;
+            padding: 1rem;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.15);
+            display: flex;
+            gap: 0.75rem;
+            z-index: 1000;
+        }
+        
+        .floating-btn {
+            width: 50px;
+            height: 50px;
+            border-radius: 12px;
+            border: none;
+            background: #f8f9fa;
+            color: #495057;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 1.2rem;
+        }
+        
+        .floating-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+        
+        .floating-btn.primary {
+            background: linear-gradient(135deg, var(--primary-color) 0%, #40a9ff 100%);
+            color: #fff;
+        }
+        
+        .floating-btn.primary:hover {
+            box-shadow: 0 5px 15px rgba(24,144,255,0.4);
+        }
+        
+        /* 相关物品推荐 */
+        .related-section {
+            padding: 2.5rem;
+            background: #fff;
+            border-radius: 20px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+        }
+        
+        .related-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 1.5rem;
+            margin-top: 1.5rem;
+        }
+        
+        .related-card {
+            background: #fff;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+        
+        .related-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+        }
+        
+        .related-image {
+            width: 100%;
+            height: 180px;
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+        
+        .related-image img {
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: cover;
+        }
+        
+        .related-placeholder {
+            font-size: 3rem;
+            color: #dee2e6;
+        }
+        
+        .related-body {
+            padding: 1.2rem;
+        }
+        
+        .related-title {
+            font-size: 1.05rem;
+            font-weight: 600;
+            color: #212529;
+            margin-bottom: 0.75rem;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+        }
+        
+        .related-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.85rem;
+            color: #6c757d;
+        }
+        
+        /* 加载状态 */
+        .loading-state {
+            text-align: center;
+            padding: 5rem 2rem;
+            color: #6c757d;
+        }
+        
+        .loading-state i {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            color: var(--primary-color);
+        }
+        
+        /* 空状态 */
+        .empty-state {
+            text-align: center;
+            padding: 3rem 2rem;
+            color: #6c757d;
+        }
+        
+        .empty-state i {
+            font-size: 4rem;
+            margin-bottom: 1rem;
+            opacity: 0.3;
+            color: var(--primary-color);
+        }
+        
+        /* 返回按钮 */
+        .back-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            color: var(--primary-color);
+            text-decoration: none;
+            font-weight: 600;
+            margin-bottom: 1rem;
+            transition: all 0.3s;
+        }
+        
+        .back-btn:hover {
+            color: var(--secondary-color);
+            transform: translateX(-5px);
+        }
+    </style>
+</head>
+<body>
+    <!-- 导航栏 -->
+    <nav class="navbar navbar-expand-lg navbar-dark">
+        <div class="container-fluid">
+            <a class="navbar-brand fw-bold" href="/">
+                <i class="fas fa-search-location"></i> 校园失物招领系统
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarMenu">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarMenu">
+                <ul class="navbar-nav me-auto" id="navbarMenu">
+                    <!-- 动态加载 -->
+                </ul>
+                <div class="d-flex" id="userMenu">
+                    <!-- 动态加载 -->
+                </div>
+            </div>
+        </div>
+    </nav>
+    
+    <!-- 详情页容器 -->
+    <div class="detail-container">
+        <!-- 返回按钮 -->
+        <a href="javascript:history.back()" class="back-btn">
+            <i class="fas fa-arrow-left"></i> 返回列表
+        </a>
+        
+        <!-- 详情卡片 -->
+        <div class="detail-card">
+            <!-- 左侧图片区 -->
+            <div class="detail-image-section">
+                <!-- 主图轮播 -->
+                <div class="carousel-wrapper">
+                    <div id="imageCarousel" class="carousel slide carousel-container" data-bs-ride="false">
+                        <div class="carousel-inner" id="carouselImages">
+                            <!-- 动态加载图片 -->
+                        </div>
+                        <button class="carousel-control-prev" type="button" data-bs-target="#imageCarousel" data-bs-slide="prev">
+                            <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+                        </button>
+                        <button class="carousel-control-next" type="button" data-bs-target="#imageCarousel" data-bs-slide="next">
+                            <span class="carousel-control-next-icon" aria-hidden="true"></span>
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- 缩略图列表 -->
+                <div class="thumbnail-list" id="thumbnailList">
+                    <!-- 动态加载缩略图 -->
+                </div>
+            </div>
+            
+            <!-- 右侧信息区 -->
+            <div class="detail-info-section">
+                <div class="detail-info">
+                <div class="detail-header">
+                    <div class="d-flex justify-content-between align-items-start mb-3">
+                        <h1 class="item-title" id="itemTitle">加载中...</h1>
+                        <div class="d-flex gap-2">
+                            <span class="urgent-badge" id="urgentBadge" style="display: none;">
+                                <i class="fas fa-exclamation-circle"></i> 紧急
+                            </span>
+                            <span class="type-badge" id="typeBadge">失物</span>
+                        </div>
+                    </div>
+                    
+                    <div class="item-meta">
+                        <span class="meta-item">
+                            <i class="fas fa-map-marker-alt"></i>
+                            <span id="itemLocation">未知地点</span>
+                        </span>
+                        <span class="meta-item">
+                            <i class="fas fa-eye"></i>
+                            <span id="viewCount">0</span> 次浏览
+                        </span>
+                        <span class="meta-item">
+                            <i class="fas fa-clock"></i>
+                            <span id="createTime">发布于</span>
+                        </span>
+                        <span class="meta-item">
+                            <i class="fas fa-list"></i>
+                            <span id="categoryName">未分类</span>
+                        </span>
+                    </div>
+                </div>
+                
+                <!-- 物品描述 -->
+                <div class="detail-section">
+                    <div class="section-title">
+                        <i class="fas fa-align-left"></i> 物品描述
+                    </div>
+                    <div class="item-description" id="itemDescription">
+                        暂无描述
+                    </div>
+                </div>
+                
+                <!-- 标签 -->
+                <div class="detail-section" id="tagsSection" style="display: none;">
+                    <div class="section-title">
+                        <i class="fas fa-tags"></i> 标签
+                    </div>
+                    <div class="tags-container" id="tagsContainer">
+                        <!-- 动态加载标签 -->
+                    </div>
+                </div>
+                
+                <!-- 发布者信息 -->
+                <div class="detail-section">
+                    <div class="section-title">
+                        <i class="fas fa-user-circle"></i> 发布者信息
+                    </div>
+                    <div class="publisher-card" id="publisherCard">
+                        <div class="publisher-avatar" id="publisherAvatar">
+                            <i class="fas fa-user"></i>
+                        </div>
+                        <div class="publisher-info">
+                            <div class="publisher-name" id="publisherName">匿名用户</div>
+                            <div class="publisher-detail">
+                                <span class="publisher-detail-item">
+                                    <i class="fas fa-phone"></i>
+                                    <span id="publisherPhone">未提供</span>
+                                </span>
+                                <span class="publisher-detail-item">
+                                    <i class="fas fa-star"></i>
+                                    <span id="publisherCredit">信用分：100</span>
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                    <!-- 操作按钮区域（已移除，改为悬浮操作栏） -->
+                </div>
+            </div>
+        </div>
+        
+        <!-- 右下角悬浮操作栏 -->
+        <div class="floating-action-bar" id="floatingActionBar">
+            <!-- 动态加载按钮 -->
+        </div>
+        
+        <!-- 相关物品推荐 -->
+        <div class="related-section">
+            <div class="section-title">
+                <i class="fas fa-thumbs-up"></i> 相关物品推荐
+            </div>
+            <div class="related-grid" id="relatedItems">
+                <div class="loading-state">
+                    <i class="fas fa-spinner fa-spin"></i>
+                    <p>加载中...</p>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script src="/webjars/jquery/3.7.0/jquery.min.js"></script>
+    <script src="/webjars/bootstrap/5.3.0/js/bootstrap.bundle.min.js"></script>
+    <script>
+        const itemId = window.location.pathname.split('/').pop();
+        let currentItemData = null; // 保存当前物品数据
+        let isFavorited = false; // 收藏状态
+        
+        $(document).ready(function() {
+            checkLogin();
+            loadItemDetail();
+            loadRelatedItems();
+            initFavoriteStatus(); // 初始化收藏状态
+        });
+        
+        // 检查登录状态
+        async function checkLogin() {
+            try {
+                const response = await fetch('/user/api/info');
+                const result = await response.json();
+                if (result.code !== 0 && result.code !== 200) {
+                    $('#navbarMenu').html(`
+                        <li class="nav-item"><a class="nav-link" href="/"><i class="fas fa-home"></i> 首页</a></li>
+                        <li class="nav-item"><a class="nav-link" href="/login"><i class="fas fa-sign-in-alt"></i> 登录</a></li>
+                        <li class="nav-item"><a class="nav-link" href="/register"><i class="fas fa-user-plus"></i> 注册</a></li>
+                    `);
+                } else {
+                    const user = result.data;
+                    const userName = user.name || user.username || '用户';
+                    $('#userMenu').html(`
+                        <div class="dropdown">
+                            <button class="btn btn-light dropdown-toggle" type="button" data-bs-toggle="dropdown">
+                                <i class="fas fa-user-circle"></i> ${userName}
+                            </button>
+                            <ul class="dropdown-menu dropdown-menu-end">
+                                <li><a class="dropdown-item" href="/profile"><i class="fas fa-user"></i> 个人中心</a></li>
+                                <li><a class="dropdown-item" href="/my-items"><i class="fas fa-list"></i> 我的发布</a></li>
+                                <li><a class="dropdown-item" href="/my-claims"><i class="fas fa-hand-holding-heart"></i> 我的认领</a></li>
+                                <li><a class="dropdown-item" href="/messages"><i class="fas fa-bell"></i> 消息中心</a></li>
+                                <li><hr class="dropdown-divider"></li>
+                                <li><a class="dropdown-item" href="#" id="logoutBtn"><i class="fas fa-sign-out-alt"></i> 退出登录</a></li>
+                            </ul>
+                        </div>
+                    `);
+                    $('#logoutBtn').click(async function() {
+                        if (!confirm('确定要退出登录吗？')) return;
+                        await fetch('/user/api/logout', { method: 'POST' });
+                        window.location.href = '/';
+                    });
+                }
+            } catch (error) {
+                console.error('检查登录状态失败:', error);
+            }
+        }
+        
+        // 根据物品类型加载操作按钮（悬浮操作栏）
+        function loadActionButtons(itemType) {
+            if (itemType === 'LOST') {
+                // 失物：显示“分享”、“收藏”、“举报”、“联系发布者”按钮
+                $('#floatingActionBar').html(`
+                    <button class="floating-btn" onclick="shareItem()" title="分享">
+                        <i class="fas fa-share-alt"></i>
+                    </button>
+                    <button class="floating-btn" onclick="favoriteItem()" title="收藏">
+                        <i class="fas fa-star"></i>
+                    </button>
+                    <button class="floating-btn" onclick="reportItem()" title="举报">
+                        <i class="fas fa-exclamation-triangle"></i>
+                    </button>
+                    <button class="floating-btn primary" onclick="contactPublisher()" title="联系发布者">
+                        <i class="fas fa-phone-alt"></i>
+                    </button>
+                `);
+            } else if (itemType === 'FOUND') {
+                // 招领：显示“分享”、“收藏”、“举报”、“申请认领”按钮
+                $('#floatingActionBar').html(`
+                    <button class="floating-btn" onclick="shareItem()" title="分享">
+                        <i class="fas fa-share-alt"></i>
+                    </button>
+                    <button class="floating-btn" onclick="favoriteItem()" title="收藏">
+                        <i class="fas fa-star"></i>
+                    </button>
+                    <button class="floating-btn" onclick="reportItem()" title="举报">
+                        <i class="fas fa-exclamation-triangle"></i>
+                    </button>
+                    <button class="floating-btn primary" onclick="applyClaim()" title="申请认领">
+                        <i class="fas fa-hand-holding-heart"></i>
+                    </button>
+                `);
+            }
+        }
+        
+        // 切换到指定图片
+        function switchToImage(index) {
+            const carouselElement = document.getElementById('imageCarousel');
+            const carousel = bootstrap.Carousel.getInstance(carouselElement);
+            if (carousel) {
+                carousel.to(index);
+            }
+            updateThumbnailActive(index);
+        }
+        
+        // 更新缩略图激活状态
+        function updateThumbnailActive(index) {
+            $('.thumbnail-item').removeClass('active');
+            $(`.thumbnail-item:eq(${index})`).addClass('active');
+        }
+        
+        // 图片加载完成后重新初始化轮播
+        function initCarousel() {
+            const carouselElement = document.getElementById('imageCarousel');
+            if (carouselElement) {
+                // 销毁旧的实例
+                const oldCarousel = bootstrap.Carousel.getInstance(carouselElement);
+                if (oldCarousel) {
+                    oldCarousel.dispose();
+                }
+                // 创建新实例
+                new bootstrap.Carousel(carouselElement, {
+                    interval: false,
+                    wrap: true
+                });
+            }
+        }
+        
+        // 加载物品详情
+        async function loadItemDetail() {
+            try {
+                const response = await fetch(`/item/api/${itemId}`);
+                const result = await response.json();
+                
+                if (result.code === 0 || result.code === 200) {
+                    displayDetail(result.data);
+                } else {
+                    showError('加载失败：' + result.message);
+                }
+            } catch (error) {
+                console.error('加载详情失败:', error);
+                showError('网络错误，请稍后重试');
+            }
+        }
+        
+        // 显示详情
+        function displayDetail(data) {
+            document.title = `${data.title} - 物品详情`;
+            
+            // 保存当前物品数据
+            currentItemData = data;
+            
+            // 标题和类型
+            $('#itemTitle').text(data.title);
+            const typeText = data.type === 'LOST' ? '失物' : '招领';
+            $('#typeBadge').text(typeText).removeClass('lost found').addClass(data.type.toLowerCase());
+            
+            // 紧急标识
+            if (data.isUrgent === 1) {
+                $('#urgentBadge').show();
+            }
+            
+            // 位置、浏览数、时间
+            $('#itemLocation').text(data.location || '未知地点');
+            $('#viewCount').text(data.viewCount || 0);
+            $('#createTime').text(formatDate(data.createdTime));
+            
+            // 类别
+            if (data.category) {
+                $('#categoryName').text(data.category.name);
+            }
+            
+            // 描述
+            $('#itemDescription').text(data.description || '暂无描述');
+            
+            // 标签
+            if (data.tags && data.tags.length > 0) {
+                $('#tagsSection').show();
+                let tagsHtml = '';
+                data.tags.forEach(tag => {
+                    tagsHtml += `<span class="tag-pill" onclick="searchByTag('${tag.name}')" style="cursor: pointer;"><i class="fas fa-tag"></i> ${tag.name}</span>`;
+                });
+                $('#tagsContainer').html(tagsHtml);
+            }
+            
+            // 发布者
+            if (data.publisher) {
+                const p = data.publisher;
+                // 使用 name 字段而不是 username
+                const publisherName = p.name || p.username || '匿名用户';
+                $('#publisherName').text(publisherName);
+                $('#publisherPhone').text(p.phone || '未提供');
+                $('#publisherCredit').text(`信用分：${p.creditScore || 100}`);
+                if (p.avatar) {
+                    $('#publisherAvatar').html(`<img src="${p.avatar}" style="width:100%;height:100%;border-radius:50%;">`);
+                } else {
+                    $('#publisherAvatar').html(publisherName.charAt(0).toUpperCase());
+                }
+            }
+            
+            // 根据物品类型加载操作按钮
+            loadActionButtons(data.type);
+            
+            // 图片轮播和缩略图
+            const images = data.images || [];
+            if (images.length > 0) {
+                // 加载主图轮播
+                let carouselHtml = '';
+                images.forEach((img, index) => {
+                    carouselHtml += `
+                        <div class="carousel-item ${index === 0 ? 'active' : ''}">
+                            <img src="${img}" alt="${data.title}" style="max-width: 100%; max-height: 100%; object-fit: contain;">
+                        </div>
+                    `;
+                });
+                $('#carouselImages').html(carouselHtml);
+                
+                // 加载缩略图
+                let thumbnailHtml = '';
+                images.forEach((img, index) => {
+                    thumbnailHtml += `
+                        <div class="thumbnail-item ${index === 0 ? 'active' : ''}" onclick="switchToImage(${index})">
+                            <img src="${img}" alt="缩略图 ${index + 1}">
+                        </div>
+                    `;
+                });
+                $('#thumbnailList').html(thumbnailHtml);
+                
+                // 重新初始化轮播组件
+                const carouselElement = document.getElementById('imageCarousel');
+                // 销毁旧的实例
+                const oldCarousel = bootstrap.Carousel.getInstance(carouselElement);
+                if (oldCarousel) {
+                    oldCarousel.dispose();
+                }
+                // 创建新实例，不自动播放
+                const carousel = new bootstrap.Carousel(carouselElement, {
+                    interval: false,
+                    wrap: true
+                });
+                
+                // 监听轮播切换事件，同步更新缩略图
+                document.getElementById('imageCarousel').addEventListener('slide.bs.carousel', function (e) {
+                    const index = e.to;
+                    updateThumbnailActive(index);
+                });
+                
+                // 手动实现自动轮播
+                let autoPlayInterval = null;
+                
+                // 开始自动轮播
+                function startAutoPlay() {
+                    stopAutoPlay();
+                    autoPlayInterval = setInterval(() => {
+                        carousel.next();
+                    }, 2000);
+                }
+                
+                // 停止自动轮播
+                function stopAutoPlay() {
+                    if (autoPlayInterval) {
+                        clearInterval(autoPlayInterval);
+                        autoPlayInterval = null;
+                    }
+                }
+                
+                // 监听左右箭头点击事件
+                const prevButton = document.querySelector('.carousel-control-prev');
+                const nextButton = document.querySelector('.carousel-control-next');
+                
+                if (prevButton) {
+                    prevButton.addEventListener('click', function(e) {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        stopAutoPlay();
+                        carousel.prev();
+                        startAutoPlay();
+                    });
+                }
+                
+                if (nextButton) {
+                    nextButton.addEventListener('click', function(e) {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        stopAutoPlay();
+                        carousel.next();
+                        startAutoPlay();
+                    });
+                }
+                
+                // 监听键盘左右键事件
+                document.addEventListener('keydown', function(e) {
+                    if (e.key === 'ArrowLeft') {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        stopAutoPlay();
+                        carousel.prev();
+                        startAutoPlay();
+                    } else if (e.key === 'ArrowRight') {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        stopAutoPlay();
+                        carousel.next();
+                        startAutoPlay();
+                    }
+                });
+                
+                // 鼠标移入时暂停，移出时恢复
+                document.getElementById('imageCarousel')?.addEventListener('mouseenter', function() {
+                    stopAutoPlay();
+                });
+                
+                document.getElementById('imageCarousel')?.addEventListener('mouseleave', function() {
+                    startAutoPlay();
+                });
+                
+                // 启动自动轮播
+                startAutoPlay();
+            } else {
+                $('#carouselImages').html(`
+                    <div class="carousel-item active">
+                        <i class="fas fa-image no-image"></i>
+                    </div>
+                `);
+            }
+        }
+        
+        // 加载相关物品
+        async function loadRelatedItems() {
+            try {
+                const response = await fetch(`/item/api/${itemId}/related?limit=6`);
+                const result = await response.json();
+                
+                if (result.code === 0 || result.code === 200) {
+                    displayRelatedItems(result.data);
+                }
+            } catch (error) {
+                console.error('加载推荐失败:', error);
+            }
+        }
+        
+        // 显示相关物品
+        function displayRelatedItems(items) {
+            if (!items || items.length === 0) {
+                $('#relatedItems').html(`
+                    <div class="empty-state">
+                        <i class="fas fa-inbox"></i>
+                        <p>暂无相关物品</p>
+                    </div>
+                `);
+                return;
+            }
+            
+            let html = '';
+            items.forEach(item => {
+                html += `
+                    <div class="related-card" onclick="location.href='/item/${item.id}'">
+                        <div class="related-image">
+                            ${item.image ? 
+                                `<img src="${item.image}" alt="${item.title}">` :
+                                `<i class="fas fa-box related-placeholder"></i>`
+                            }
+                        </div>
+                        <div class="related-body">
+                            <h4 class="related-title">${item.title}</h4>
+                            <div class="related-meta">
+                                <span>${item.type === 'LOST' ? '失物' : '招领'}</span>
+                                <span><i class="fas fa-eye"></i> ${item.viewCount}</span>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+            $('#relatedItems').html(html);
+        }
+        
+        // 申请认领
+        function applyClaim() {
+            // 检查是否已登录
+            $.ajax({
+                url: '/user/api/info',
+                type: 'GET',
+                success: function(result) {
+                    if (result.code !== 0 && result.code !== 200) {
+                        alert('请先登录后再申请认领');
+                        window.location.href = '/login';
+                        return;
+                    }
+                    
+                    // 检查是否是 FOUND 类型且是自己发布的物品
+                    const currentUser = result.data;
+                    const currentUserId = currentUser?.id;
+                    
+                    if (currentItemData && currentItemData.publisher && currentItemData.publisher.id === currentUserId) {
+                        alert('❌ 不能认领自己发布的物品');
+                        return;
+                    }
+                    
+                    // 显示认领表单弹窗
+                    showClaimModal();
+                },
+                error: function() {
+                    alert('请先登录');
+                    window.location.href = '/login';
+                }
+            });
+        }
+        
+        // 显示认领表单弹窗
+        async function showClaimModal() {
+            // 先获取当前登录用户信息
+            let currentUser = null;
+            try {
+                const response = await fetch('/user/api/info');
+                const result = await response.json();
+                if (result.code === 0 || result.code === 200) {
+                    currentUser = result.data;
+                }
+            } catch (error) {
+                console.error('获取用户信息失败:', error);
+            }
+            
+            const userName = currentUser?.name || currentUser?.username || '';
+            const userPhone = currentUser?.phone || '';
+            
+            const modalHtml = `
+                <div class="modal fade" id="claimModal" tabindex="-1">
+                    <div class="modal-dialog modal-dialog-centered">
+                        <div class="modal-content" style="border-radius: 20px; border: none;">
+                            <div class="modal-header" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); border-radius: 20px 20px 0 0;">
+                                <h5 class="modal-title text-white">
+                                    <i class="fas fa-hand-holding-heart"></i> 申请认领
+                                </h5>
+                                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                            </div>
+                            <div class="modal-body p-4">
+                                <form id="claimForm">
+                                    <div class="mb-3">
+                                        <label class="form-label fw-bold">
+                                            <i class="fas fa-align-left"></i> 认领理由
+                                        </label>
+                                        <textarea class="form-control" id="claimReason" rows="4" 
+                                                  placeholder="请详细说明您丢失该物品的情况..." required></textarea>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label fw-bold">
+                                            <i class="fas fa-tag"></i> 物品特征
+                                        </label>
+                                        <input type="text" class="form-control" id="itemFeatures" 
+                                               placeholder="如：颜色、品牌、特殊标识等">
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label fw-bold">
+                                            <i class="fas fa-phone"></i> 联系电话
+                                        </label>
+                                        <input type="tel" class="form-control" id="contactPhone" 
+                                               placeholder="方便发布者联系到您" value="${userPhone}">
+                                    </div>
+                                    <div class="row">
+                                        <div class="col-md-6 mb-3">
+                                            <label class="form-label fw-bold">
+                                                <i class="fab fa-qq"></i> QQ 号码
+                                            </label>
+                                            <input type="text" class="form-control" id="contactQQ" 
+                                                   placeholder="选填">
+                                        </div>
+                                        <div class="col-md-6 mb-3">
+                                            <label class="form-label fw-bold">
+                                                <i class="fab fa-weixin"></i> 微信
+                                            </label>
+                                            <input type="text" class="form-control" id="contactWechat" 
+                                                   placeholder="选填">
+                                        </div>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label fw-bold">
+                                            <i class="fas fa-images"></i> 证明图片
+                                        </label>
+                                        <div class="upload-area" id="claimUploadArea" style="border: 2px dashed #ddd; border-radius: 10px; padding: 2rem; text-align: center; cursor: pointer; transition: all 0.3s;">
+                                            <i class="fas fa-cloud-upload-alt fa-2x mb-2" style="color: #667eea;"></i>
+                                            <div class="text-muted" style="font-size: 0.9rem;">
+                                                点击或拖拽上传图片
+                                                <div class="text-muted" style="font-size: 0.8rem; color: #999;">
+                                                    支持 JPG、PNG、GIF，单个文件不超过 5MB，最多 5 张
+                                                </div>
+                                            </div>
+                                            <input type="file" id="claimImages" accept="image/*" multiple style="display: none;">
+                                        </div>
+                                        <div id="claimImagePreview" class="mt-2" style="display: flex; flex-wrap: wrap; gap: 10px;"></div>
+                                        <small class="form-text text-muted">选填，上传物品照片有助于发布者确认您的身份</small>
+                                    </div>
+                                    <div class="alert alert-info" role="alert">
+                                        <i class="fas fa-info-circle"></i> 
+                                        提交后发布者将收到您的认领申请，审核通过后会通知您
+                                    </div>
+                                </form>
+                            </div>
+                            <div class="modal-footer">
+                                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">取消</button>
+                                <button type="button" class="btn btn-primary" onclick="submitClaim(event)" 
+                                        style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); border: none;">
+                                    <i class="fas fa-paper-plane"></i> 提交申请
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            $('body').append(modalHtml);
+            const modal = new bootstrap.Modal(document.getElementById('claimModal'));
+            modal.show();
+            
+            // 绑定图片上传事件
+            bindClaimImageUpload();
+        }
+        
+        // 绑定认领图片上传功能
+        let claimUploadedImages = [];
+        
+        function bindClaimImageUpload() {
+            const uploadArea = document.getElementById('claimUploadArea');
+            const fileInput = document.getElementById('claimImages');
+            
+            // 点击上传区域触发文件选择
+            uploadArea.addEventListener('click', function() {
+                fileInput.click();
+            });
+            
+            // 拖拽上传
+            uploadArea.addEventListener('dragover', function(e) {
+                e.preventDefault();
+                this.style.borderColor = '#667eea';
+                this.style.background = '#f0f5ff';
+            });
+            
+            uploadArea.addEventListener('dragleave', function(e) {
+                e.preventDefault();
+                this.style.borderColor = '#ddd';
+                this.style.background = 'transparent';
+            });
+            
+            uploadArea.addEventListener('drop', function(e) {
+                e.preventDefault();
+                this.style.borderColor = '#ddd';
+                this.style.background = 'transparent';
+                
+                const files = e.dataTransfer.files;
+                handleClaimImageFiles(files);
+            });
+            
+            // 文件选择
+            fileInput.addEventListener('change', function() {
+                const files = this.files;
+                handleClaimImageFiles(files);
+                this.value = ''; // 清空以便重复选择
+            });
+        }
+        
+        // 处理图片文件
+        async function handleClaimImageFiles(files) {
+            const maxFiles = 5;
+            
+            if (claimUploadedImages.length + files.length > maxFiles) {
+                alert(`最多只能上传 ${maxFiles} 张图片`);
+                return;
+            }
+            
+            for (let i = 0; i < files.length; i++) {
+                const file = files[i];
+                
+                // 验证文件类型
+                if (!file.type.startsWith('image/')) {
+                    alert('只能上传图片文件');
+                    continue;
+                }
+                
+                // 验证文件大小
+                if (file.size > 5 * 1024 * 1024) {
+                    alert('图片大小不能超过 5MB');
+                    continue;
+                }
+                
+                await uploadClaimImage(file);
+            }
+        }
+        
+        // 上传单张图片
+        async function uploadClaimImage(file) {
+            const formData = new FormData();
+            formData.append('file', file);
+            
+            try {
+                const response = await fetch('/item/upload', {
+                    method: 'POST',
+                    body: formData
+                });
+                
+                const result = await response.json();
+                
+                if (result.code === 0 || result.code === 200) {
+                    const imageUrl = result.data.url;
+                    claimUploadedImages.push(imageUrl);
+                    addClaimImagePreview(imageUrl);
+                } else {
+                    alert('上传失败：' + (result.message || '请稍后重试'));
+                }
+            } catch (error) {
+                console.error('上传失败:', error);
+                alert('网络错误，请稍后重试');
+            }
+        }
+        
+        // 添加图片预览
+        function addClaimImagePreview(imageUrl) {
+            const previewContainer = document.getElementById('claimImagePreview');
+            const imageId = 'claim-img-' + Date.now();
+            
+            const previewHtml = `
+                <div id="${imageId}" style="position: relative; width: 80px; height: 80px;">
+                    <img src="${imageUrl}" style="width: 100%; height: 100%; object-fit: cover; border-radius: 8px; border: 2px solid #ddd;">
+                    <div onclick="removeClaimImage('${imageId}', '${imageUrl}')" 
+                         style="position: absolute; top: -8px; right: -8px; width: 24px; height: 24px; background: #ff4d4f; color: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; font-size: 14px; box-shadow: 0 2px 4px rgba(0,0,0,0.2);">
+                        ×
+                    </div>
+                </div>
+            `;
+            
+            previewContainer.insertAdjacentHTML('beforeend', previewHtml);
+        }
+        
+        // 移除已上传的图片
+        function removeClaimImage(imageId, imageUrl) {
+            const element = document.getElementById(imageId);
+            if (element) {
+                element.remove();
+            }
+            claimUploadedImages = claimUploadedImages.filter(url => url !== imageUrl);
+        }
+        
+        // 提交认领申请
+        function submitClaim() {
+            const reason = $('#claimReason').val().trim();
+            const features = $('#itemFeatures').val().trim();
+            const phone = $('#contactPhone').val().trim();
+            const qq = $('#contactQQ').val().trim();
+            const wechat = $('#contactWechat').val().trim();
+            
+            // 验证必填项
+            if (!reason) {
+                alert('请填写认领理由');
+                $('#claimReason').focus();
+                return;
+            }
+            
+            if (reason.length < 20) {
+                alert('认领理由至少 20 字，请详细描述以便发布者确认');
+                $('#claimReason').focus();
+                return;
+            }
+            
+            if (!features) {
+                alert('请填写物品特征描述，帮助发布者确认您的身份');
+                $('#itemFeatures').focus();
+                return;
+            }
+            
+            if (!phone && !qq && !wechat) {
+                alert('请至少填写一种联系方式（手机/QQ/微信）');
+                $('#contactPhone').focus();
+                return;
+            }
+            
+            // 验证手机号格式
+            if (phone && !/^1[3-9]\d{9}$/.test(phone)) {
+                alert('请输入正确的手机号码');
+                $('#contactPhone').focus();
+                return;
+            }
+            
+            // 构建证明材料（将物品特征和图片作为证明材料的一部分）
+            let proofContent = `物品特征：${features}`;
+            if (qq) proofContent += `\nQQ：${qq}`;
+            if (wechat) proofContent += `\n微信：${wechat}`;
+            if (claimUploadedImages.length > 0) {
+                proofContent += `\n证明图片：${claimUploadedImages.join(',')}`;
+            }
+            
+            // 显示加载提示
+            const submitBtn = event.target;
+            const originalText = $(submitBtn).html();
+            $(submitBtn).prop('disabled', true).html('<i class="fas fa-spinner fa-spin me-1"></i> 提交中...');
+            
+            // 调用后端 API 提交认领申请
+            $.ajax({
+                url: '/claim/api/submit',
+                type: 'POST',
+                data: {
+                    itemId: itemId,
+                    reason: reason,
+                    proofImages: proofContent,
+                    contactPhone: phone
+                },
+                success: function(result) {
+                    if (result.code === 200 || result.code === 0) {
+                        // 成功提示
+                        showSuccessModal();
+                        $('#claimModal').modal('hide');
+                        // 清空表单
+                        $('#claimReason').val('');
+                        $('#itemFeatures').val('');
+                        $('#contactPhone').val('');
+                        $('#contactQQ').val('');
+                        $('#contactWechat').val('');
+                        $('#reasonCount').text('0');
+                        // 清空图片列表和预览
+                        claimUploadedImages = [];
+                        $('#claimImagePreview').empty();
+                    } else {
+                        alert('提交失败：' + (result.message || '未知错误'));
+                        $(submitBtn).prop('disabled', false).html(originalText);
+                    }
+                },
+                error: function(xhr) {
+                    let errorMsg = '提交失败，请稍后重试';
+                    if (xhr.responseJSON && xhr.responseJSON.message) {
+                        errorMsg = xhr.responseJSON.message;
+                    }
+                    alert('❌ ' + errorMsg);
+                    $(submitBtn).prop('disabled', false).html(originalText);
+                }
+            });
+        }
+        
+        // 显示成功提示
+        function showSuccessModal() {
+            const modalHtml = `
+                <div class="modal fade" id="successModal" tabindex="-1">
+                    <div class="modal-dialog modal-dialog-centered">
+                        <div class="modal-content" style="border-radius: 20px; border: none; box-shadow: 0 10px 40px rgba(0,0,0,0.3);">
+                            <div class="modal-body text-center p-5">
+                                <div class="success-icon mb-3" style="font-size: 5rem; color: #52c41a;">
+                                    <i class="fas fa-check-circle"></i>
+                                </div>
+                                <h3 class="fw-bold mb-3" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">✓ 申请提交成功</h3>
+                                <p class="text-muted mb-4 fs-5">发布者审核通过后会通过您留下的联系方式通知您</p>
+                                <button type="button" class="btn btn-primary px-5 py-2" data-bs-dismiss="modal" 
+                                        style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); border: none; border-radius: 25px;">
+                                    <i class="fas fa-check me-1"></i> 好的
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            $('body').append(modalHtml);
+            const modal = new bootstrap.Modal(document.getElementById('successModal'));
+            modal.show();
+            
+            // 关闭时移除弹窗
+            $('#successModal').on('hidden.bs.modal', function() {
+                $(this).remove();
+            });
+        }
+        
+        // 分享功能
+        function shareItem() {
+            const modalHtml = `
+                <div class="modal fade" id="shareModal" tabindex="-1">
+                    <div class="modal-dialog modal-dialog-centered">
+                        <div class="modal-content" style="border-radius: 20px; border: none;">
+                            <div class="modal-header" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); border-radius: 20px 20px 0 0;">
+                                <h5 class="modal-title text-white">
+                                    <i class="fas fa-share-alt"></i> 分享物品
+                                </h5>
+                                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                            </div>
+                            <div class="modal-body p-4">
+                                <div class="alert alert-info">
+                                    <i class="fas fa-info-circle"></i> 分享该物品给好友
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label fw-bold">分享链接</label>
+                                    <div class="input-group">
+                                        <input type="text" class="form-control" id="shareUrl" value="${window.location.href}" readonly>
+                                        <button class="btn btn-primary" type="button" onclick="copyShareLink()">
+                                            <i class="fas fa-copy"></i> 复制链接
+                                        </button>
+                                    </div>
+                                </div>
+                                <div class="text-center">
+                                    <p class="text-muted">或分享到</p>
+                                    <button class="btn btn-outline-primary btn-sm" onclick="shareTo('wechat')">
+                                        <i class="fab fa-weixin"></i> 微信
+                                    </button>
+                                    <button class="btn btn-outline-primary btn-sm" onclick="shareTo('qq')">
+                                        <i class="fab fa-qq"></i> QQ
+                                    </button>
+                                    <button class="btn btn-outline-primary btn-sm" onclick="shareTo('weibo')">
+                                        <i class="fab fa-weibo"></i> 微博
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            $('body').append(modalHtml);
+            const modal = new bootstrap.Modal(document.getElementById('shareModal'));
+            modal.show();
+            
+            // 关闭时移除弹窗
+            $('#shareModal').on('hidden.bs.modal', function() {
+                $(this).remove();
+            });
+        }
+        
+        // 复制分享链接
+        function copyShareLink() {
+            const url = $('#shareUrl').val();
+            navigator.clipboard.writeText(url).then(() => {
+                alert('链接已复制到剪贴板！');
+            });
+        }
+        
+        // 分享到社交平台
+        function shareTo(platform) {
+            const url = encodeURIComponent(window.location.href);
+            const title = encodeURIComponent(currentItemData.title);
+            let shareUrl = '';
+            
+            switch(platform) {
+                case 'wechat':
+                    alert('请用微信扫描二维码分享');
+                    return;
+                case 'qq':
+                    shareUrl = `http://connect.qq.com/widget/shareqq/index.html?url=${url}&title=${title}`;
+                    break;
+                case 'weibo':
+                    shareUrl = `https://service.weibo.com/share/share.php?url=${url}&title=${title}`;
+                    break;
+            }
+            
+            if (shareUrl) {
+                window.open(shareUrl, '_blank');
+            }
+        }
+        
+        // 收藏功能
+        function favoriteItem() {
+            // 检查是否已登录
+            $.ajax({
+                url: '/user/api/info',
+                type: 'GET',
+                success: function(result) {
+                    if (result.code !== 0 && result.code !== 200) {
+                        alert('请先登录');
+                        window.location.href = '/login';
+                        return;
+                    }
+                    
+                    // 检查当前收藏状态
+                    const itemId = new URL(window.location.href).pathname.split('/').pop();
+                    
+                    // 切换收藏状态
+                    $.ajax({
+                        url: isFavorited ? '/favorite/api/remove' : '/favorite/api/add',
+                        type: 'POST',
+                        data: {
+                            itemId: itemId
+                        },
+                        success: function(result) {
+                            if (result.code === 0 || result.code === 200) {
+                                isFavorited = !isFavorited;
+                                updateFavoriteButton();
+                                alert(isFavorited ? '收藏成功' : '取消收藏成功');
+                            } else {
+                                alert(result.message || '操作失败');
+                            }
+                        },
+                        error: function() {
+                            alert('操作失败，请重试');
+                        }
+                    });
+                },
+                error: function() {
+                    alert('请先登录');
+                    window.location.href = '/login';
+                }
+            });
+        }
+        
+        // 更新收藏按钮状态
+        function updateFavoriteButton() {
+            const $favoriteBtn = $('.floating-btn[data-action="favorite"]');
+            if (isFavorited) {
+                $favoriteBtn.addClass('active').attr('title', '取消收藏');
+                $favoriteBtn.find('i').removeClass('fa-star').addClass('fa-star');
+            } else {
+                $favoriteBtn.removeClass('active').attr('title', '收藏');
+                $favoriteBtn.find('i').removeClass('fa-star').addClass('fa-star');
+            }
+        }
+        
+        // 初始化收藏状态
+        function initFavoriteStatus() {
+            const itemId = new URL(window.location.href).pathname.split('/').pop();
+            
+            $.ajax({
+                url: '/favorite/api/check',
+                type: 'GET',
+                data: {
+                    itemId: itemId
+                },
+                success: function(result) {
+                    if (result.code === 0 || result.code === 200) {
+                        isFavorited = result.data;
+                        updateFavoriteButton();
+                    }
+                },
+                error: function() {
+                    // 未登录或其他错误，不处理
+                }
+            });
+        }
+        
+        // 举报功能
+        function reportItem() {
+            // 检查是否已登录
+            $.ajax({
+                url: '/user/api/info',
+                type: 'GET',
+                success: function(result) {
+                    if (result.code !== 0 && result.code !== 200) {
+                        alert('请先登录');
+                        window.location.href = '/login';
+                        return;
+                    }
+                    
+                    // 显示举报弹窗
+                    showReportModal();
+                },
+                error: function() {
+                    alert('请先登录');
+                    window.location.href = '/login';
+                }
+            });
+        }
+        
+        // 显示举报弹窗
+        function showReportModal() {
+            const itemId = new URL(window.location.href).pathname.split('/').pop();
+            
+            const modalHtml = `
+                <div class="modal fade" id="reportModal" tabindex="-1">
+                    <div class="modal-dialog modal-dialog-centered">
+                        <div class="modal-content" style="border-radius: 20px; border: none;">
+                            <div class="modal-header" style="background: linear-gradient(135deg, #ff4d4f 0%, #ff7875 100%); border-radius: 20px 20px 0 0;">
+                                <h5 class="modal-title text-white">
+                                    <i class="fas fa-exclamation-triangle"></i> 举报物品
+                                </h5>
+                                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                            </div>
+                            <div class="modal-body p-4">
+                                <div class="alert alert-warning" role="alert">
+                                    <i class="fas fa-info-circle"></i> 
+                                    请如实举报，恶意举报将被处理
+                                </div>
+                                
+                                <div class="mb-3">
+                                    <label class="form-label fw-bold">举报类型</label>
+                                    <select class="form-select" id="reportType">
+                                        <option value="">请选择举报类型</option>
+                                        <option value="SPAM">垃圾广告</option>
+                                        <option value="FRAUD">欺诈信息</option>
+                                        <option value="PROHIBITED">违禁物品</option>
+                                        <option value="FALSE">虚假信息</option>
+                                        <option value="OTHER">其他</option>
+                                    </select>
+                                </div>
+                                
+                                <div class="mb-3">
+                                    <label class="form-label fw-bold">举报原因</label>
+                                    <textarea class="form-control" id="reportReason" rows="4" 
+                                              placeholder="请详细描述举报原因..." maxlength="500"></textarea>
+                                    <div class="form-text">最多 500 字</div>
+                                </div>
+                            </div>
+                            <div class="modal-footer">
+                                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">取消</button>
+                                <button type="button" class="btn btn-danger" onclick="submitReport(${itemId})" 
+                                        style="background: linear-gradient(135deg, #ff4d4f 0%, #ff7875 100%); border: none;">
+                                    <i class="fas fa-paper-plane"></i> 提交举报
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            $('body').append(modalHtml);
+            const modal = new bootstrap.Modal(document.getElementById('reportModal'));
+            modal.show();
+        }
+        
+        // 提交举报
+        function submitReport(itemId) {
+            const reportType = $('#reportType').val();
+            const reportReason = $('#reportReason').val().trim();
+            
+            if (!reportType) {
+                alert('请选择举报类型');
+                return;
+            }
+            
+            if (!reportReason) {
+                alert('请填写举报原因');
+                return;
+            }
+            
+            $.ajax({
+                url: '/report/api/submit',
+                type: 'POST',
+                data: {
+                    itemId: itemId,
+                    reportType: reportType,
+                    reason: reportReason
+                },
+                success: function(result) {
+                    if (result.code === 0 || result.code === 200) {
+                        alert('举报成功，我们会尽快处理！');
+                        const modalElement = document.getElementById('reportModal');
+                        const modal = bootstrap.Modal.getInstance(modalElement);
+                        modalElement.addEventListener('hidden.bs.modal', function () {
+                            modalElement.remove();
+                        });
+                        modal.hide();
+                    } else {
+                        alert('举报失败：' + result.message);
+                    }
+                },
+                error: function() {
+                    alert('提交失败，请重试');
+                }
+            });
+        }
+        
+        // 联系发布者
+        function contactPublisher() {
+            // 检查是否已登录
+            $.ajax({
+                url: '/user/api/info',
+                type: 'GET',
+                success: function(result) {
+                    if (result.code !== 0 && result.code !== 200) {
+                        alert('请先登录后再联系发布者');
+                        window.location.href = '/login';
+                        return;
+                    }
+                    
+                    // 显示联系方式弹窗
+                    showContactModal();
+                },
+                error: function() {
+                    alert('请先登录');
+                    window.location.href = '/login';
+                }
+            });
+        }
+        
+        // 显示联系方式弹窗
+        function showContactModal() {
+            const publisherName = $('#publisherName').text();
+            const publisherPhone = $('#publisherPhone').text();
+            
+            const modalHtml = `
+                <div class="modal fade" id="contactModal" tabindex="-1">
+                    <div class="modal-dialog modal-dialog-centered">
+                        <div class="modal-content" style="border-radius: 20px; border: none;">
+                            <div class="modal-header" style="background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%); border-radius: 20px 20px 0 0;">
+                                <h5 class="modal-title text-white">
+                                    <i class="fas fa-phone-alt"></i> 联系发布者
+                                </h5>
+                                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                            </div>
+                            <div class="modal-body p-4 text-center">
+                                <div class="mb-4">
+                                    <div class="publisher-avatar mx-auto mb-3" style="width: 100px; height: 100px; font-size: 2.5rem;">
+                                        ${$('#publisherAvatar').html()}
+                                    </div>
+                                    <h4 class="fw-bold mb-1">${publisherName}</h4>
+                                    <p class="text-muted">物品发布者</p>
+                                </div>
+                                
+                                <div class="contact-info bg-light p-3 rounded" style="border-radius: 15px !important;">
+                                    <div class="mb-3">
+                                        <i class="fas fa-phone text-success" style="font-size: 1.5rem; color: #11998e !important;"></i>
+                                        <h6 class="mt-2 fw-bold">联系电话</h6>
+                                        <p class="fs-5 fw-bold text-dark">${publisherPhone}</p>
+                                    </div>
+                                    <div class="alert alert-warning" role="alert">
+                                        <i class="fas fa-exclamation-triangle"></i> 
+                                        请在合适的时间联系，注意礼貌用语
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="modal-footer">
+                                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">关闭</button>
+                                <a href="tel:${publisherPhone}" class="btn btn-success" 
+                                   style="background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%); border: none;">
+                                    <i class="fas fa-phone"></i> 立即拨打
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            $('body').append(modalHtml);
+            const modal = new bootstrap.Modal(document.getElementById('contactModal'));
+            modal.show();
+        }
+        
+        // 格式化日期
+        function formatDate(dateStr) {
+            if (!dateStr) return '';
+            const date = new Date(dateStr);
+            const now = new Date();
+            const diff = now - date;
+            
+            const minutes = Math.floor(diff / 60000);
+            const hours = Math.floor(diff / 3600000);
+            const days = Math.floor(diff / 86400000);
+            
+            if (minutes < 1) return '刚刚';
+            if (minutes < 60) return minutes + '分钟前';
+            if (hours < 24) return hours + '小时前';
+            if (days < 30) return days + '天前';
+            
+            return date.toLocaleDateString('zh-CN');
+        }
+        
+        // 按标签搜索
+        function searchByTag(tagName) {
+            window.location.href = `/item/list?tag=${encodeURIComponent(tagName)}`;
+        }
+        
+        // 显示错误
+        function showError(message) {
+            $('.detail-info').html(`
+                <div class="error-state">
+                    <i class="fas fa-exclamation-triangle"></i>
+                    <p>${message}</p>
+                    <button class="btn btn-primary" onclick="location.reload()">
+                        <i class="fas fa-redo"></i> 重试
+                    </button>
+                </div>
+            `);
+        }
+    </script>
+</body>
+</html>

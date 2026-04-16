@@ -1,0 +1,755 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - 后台管理</title>
+    
+    <!-- Bootstrap CSS -->
+    <link rel="stylesheet" th:href="@{/webjars/bootstrap/css/bootstrap.min.css}">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" th:href="@{/webjars/font-awesome/css/all.min.css}">
+    
+    <style>
+        :root {
+            --primary-color: #1890ff;
+            --sidebar-bg: #001529;
+            --header-bg: #001529;
+            --content-bg: #f0f2f5;
+            --sidebar-width: 250px;
+            --header-height: 60px;
+        }
+        
+        body {
+            font-family: 'Microsoft YaHei', Arial, sans-serif;
+            background: var(--content-bg);
+            min-height: 100vh;
+            margin: 0;
+        }
+        
+        .admin-wrapper {
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+        
+        /* 顶部导航栏样式 */
+        .admin-header {
+            background: var(--header-bg);
+            height: var(--header-height);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 24px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 1000;
+        }
+        
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+        
+        .logo {
+            color: white;
+            font-size: 1.5rem;
+            font-weight: bold;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+        
+        .header-btn {
+            color: rgba(255, 255, 255, 0.85);
+            text-decoration: none;
+            padding: 8px 16px;
+            border-radius: 4px;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .header-btn:hover {
+            color: white;
+            background: rgba(255, 255, 255, 0.1);
+        }
+        
+        .notification-icon {
+            position: relative;
+        }
+        
+        .notification-badge {
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            background: #ff4d4f;
+            color: white;
+            border-radius: 10px;
+            padding: 2px 6px;
+            font-size: 0.7rem;
+        }
+        
+        .user-avatar {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: #1890ff;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+        }
+        
+        /* 主体布局 */
+        .admin-body {
+            display: flex;
+            margin-top: var(--header-height);
+            min-height: calc(100vh - var(--header-height));
+        }
+        
+        /* 左侧菜单栏样式 */
+        .admin-sidebar {
+            width: var(--sidebar-width);
+            background: var(--sidebar-bg);
+            box-shadow: 2px 0 8px rgba(0, 0, 0, 0.15);
+            position: fixed;
+            left: 0;
+            top: var(--header-height);
+            bottom: 0;
+            overflow-y: auto;
+            z-index: 999;
+        }
+        
+        .sidebar-menu {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+        
+        .sidebar-menu li a {
+            display: block;
+            padding: 15px 24px;
+            color: rgba(255, 255, 255, 0.65);
+            text-decoration: none;
+            transition: all 0.3s;
+            font-size: 14px;
+        }
+        
+        .sidebar-menu li a:hover {
+            color: white;
+            background: rgba(255, 255, 255, 0.08);
+        }
+        
+        .sidebar-menu li a.active {
+            background: #1890ff;
+            color: white;
+        }
+        
+        .sidebar-menu li a i {
+            margin-right: 10px;
+            width: 20px;
+            text-align: center;
+        }
+        
+        /* 主内容区域 */
+        .admin-content {
+            flex: 1;
+            margin-left: var(--sidebar-width);
+            padding: 24px;
+        }
+        
+        /* 面包屑导航 */
+        .breadcrumb {
+            background: transparent;
+            padding: 0;
+            margin-bottom: 24px;
+            font-size: 14px;
+        }
+        
+        .breadcrumb-item a {
+            color: #666;
+            text-decoration: none;
+        }
+        
+        .breadcrumb-item.active {
+            color: #999;
+        }
+        
+        /* 卡片样式 */
+        .content-card {
+            background: white;
+            border-radius: 15px;
+            padding: 24px;
+            box-shadow: 0 1px 4px rgba(0, 0, 0, 0.1);
+            margin-bottom: 24px;
+        }
+        
+        .content-card h4 {
+            color: #333;
+            margin-bottom: 20px;
+            font-weight: 600;
+        }
+        
+        /* 统计卡片样式 */
+        .stat-card {
+            background: white;
+            border-radius: 15px;
+            padding: 24px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            margin-bottom: 24px;
+            transition: all 0.3s;
+            color: white;
+        }
+        
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+        
+        .stat-card h4 {
+            color: white;
+            font-size: 14px;
+            margin-bottom: 10px;
+            opacity: 0.9;
+        }
+        
+        .stat-card h3 {
+            font-size: 32px;
+            font-weight: bold;
+            margin: 10px 0;
+            color: white;
+        }
+        
+        .stat-card p {
+            margin: 0;
+            font-size: 12px;
+            opacity: 0.8;
+        }
+        
+        /* 今日数据样式 */
+        .today-stat-item {
+            background: #f5f7fa;
+            padding: 20px;
+            border-radius: 8px;
+            text-align: center;
+        }
+        
+        .today-stat-label {
+            font-size: 14px;
+            color: #666;
+            margin-bottom: 10px;
+        }
+        
+        .today-stat-value {
+            font-size: 32px;
+            font-weight: bold;
+            color: #1890ff;
+        }
+        
+        /* 待办事项样式 */
+        .todo-list {
+            margin-top: 15px;
+        }
+        
+        .todo-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px;
+            margin-bottom: 10px;
+            border-radius: 8px;
+            background: #f5f7fa;
+            transition: all 0.3s;
+        }
+        
+        .todo-item:hover {
+            background: #e8f3ff;
+            transform: translateX(5px);
+        }
+        
+        .todo-item-urgent {
+            border-left: 4px solid #f5222d;
+        }
+        
+        .todo-item-important {
+            border-left: 4px solid #faad14;
+        }
+        
+        .todo-item-normal {
+            border-left: 4px solid #1890ff;
+        }
+        
+        .todo-content {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .todo-icon {
+            font-size: 18px;
+        }
+        
+        .todo-item-urgent .todo-icon {
+            color: #f5222d;
+        }
+        
+        .todo-item-important .todo-icon {
+            color: #faad14;
+        }
+        
+        .todo-item-normal .todo-icon {
+            color: #1890ff;
+        }
+        
+        .btn-handle {
+            background: #1890ff;
+            color: white;
+            border: none;
+            padding: 5px 15px;
+            border-radius: 4px;
+            font-size: 12px;
+            transition: all 0.3s;
+        }
+        
+        .btn-handle:hover {
+            background: #40a9ff;
+        }
+        
+        /* 快捷入口样式 */
+        .btn-quick {
+            width: 100%;
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            border-radius: 25px;
+            font-size: 16px;
+            transition: all 0.3s;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .btn-quick:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.4);
+        }
+        
+        .btn-quick i {
+            font-size: 32px;
+        }
+        
+        .btn-quick-success {
+            background: linear-gradient(135deg, #10b981, #34d399);
+        }
+        
+        .btn-quick-success:hover {
+            box-shadow: 0 10px 25px rgba(16, 185, 129, 0.4);
+        }
+        
+        .btn-quick-warning {
+            background: linear-gradient(135deg, #f59e0b, #fbbf24);
+        }
+        
+        .btn-quick-warning:hover {
+            box-shadow: 0 10px 25px rgba(245, 158, 11, 0.4);
+        }
+        
+        .btn-quick-info {
+            background: linear-gradient(135deg, #3b82f6, #60a5fa);
+        }
+        
+        .btn-quick-info:hover {
+            box-shadow: 0 10px 25px rgba(59, 130, 246, 0.4);
+        }
+        
+        /* 表格样式优化 */
+        .table thead {
+            background: #f5f7fa;
+        }
+        
+        .table thead th {
+            border: none;
+            padding: 15px;
+            color: #333;
+            font-weight: 600;
+        }
+        
+        .table tbody tr {
+            transition: all 0.3s;
+        }
+        
+        .table tbody tr:hover {
+            background: #f5f7fa;
+        }
+        
+        /* 响应式设计 */
+        @media (max-width: 768px) {
+            .admin-sidebar {
+                width: 0;
+                overflow: hidden;
+            }
+            
+            .admin-content {
+                margin-left: 0;
+            }
+            
+            .mobile-menu-btn {
+                display: block;
+            }
+        }
+        
+        .mobile-menu-btn {
+            display: none;
+            background: none;
+            border: none;
+            color: white;
+            font-size: 1.5rem;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+    <div class="admin-wrapper">
+        <!-- 顶部导航栏 -->
+        <header class="admin-header">
+            <div class="header-left">
+                <button class="mobile-menu-btn" onclick="toggleSidebar()">
+                    <i class="fas fa-bars"></i>
+                </button>
+                <a href="/admin" class="logo">
+                    <i class="fas fa-box"></i>
+                    <span>后台管理系统</span>
+                </a>
+            </div>
+            <div class="header-right">
+                <a href="/" class="header-btn">
+                    <i class="fas fa-home"></i>
+                    <span>返回前台</span>
+                </a>
+                <a href="/admin/messages" class="header-btn notification-icon">
+                    <i class="fas fa-bell"></i>
+                    <span class="notification-badge">3</span>
+                </a>
+                <div class="user-avatar" title="管理员">
+                    <i class="fas fa-user"></i>
+                </div>
+            </div>
+        </header>
+
+        <!-- 主体布局 -->
+        <div class="admin-body">
+            <!-- 左侧菜单栏 -->
+            <nav class="admin-sidebar">
+                <ul class="sidebar-menu">
+                    <li>
+                        <a href="/admin" class="active">
+                            <i class="fas fa-tachometer-alt"></i>
+                            <span>Dashboard</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="/admin/users">
+                            <i class="fas fa-users"></i>
+                            <span>用户管理</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="/admin/item-management">
+                            <i class="fas fa-box-open"></i>
+                            <span>物品管理</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="/admin/categories">
+                            <i class="fas fa-tags"></i>
+                            <span>分类标签管理</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="/admin/reports">
+                            <i class="fas fa-exclamation-triangle"></i>
+                            <span>举报处理</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="/admin/statistics">
+                            <i class="fas fa-chart-line"></i>
+                            <span>数据统计</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="/admin/settings">
+                            <i class="fas fa-cog"></i>
+                            <span>系统设置</span>
+                        </a>
+                    </li>
+                </ul>
+            </nav>
+
+            <!-- 主内容区域 -->
+            <div class="admin-content">
+                <!-- 面包屑导航 -->
+                <nav aria-label="breadcrumb" class="breadcrumb">
+                    <ol class="breadcrumb">
+                        <li class="breadcrumb-item"><a href="/admin">首页</a></li>
+                        <li class="breadcrumb-item active" aria-current="page">Dashboard</li>
+                    </ol>
+                </nav>
+
+                <!-- 统计卡片 -->
+                <div class="row">
+                    <div class="col-md-3">
+                        <div class="stat-card" style="background: linear-gradient(135deg, #667eea, #764ba2);">
+                            <h4><i class="fas fa-users"></i> 总用户数</h4>
+                            <h3 id="totalUsers">0</h3>
+                            <p>注册用户总量</p>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="stat-card" style="background: linear-gradient(135deg, #10b981, #34d399);">
+                            <h4><i class="fas fa-box-open"></i> 总物品数</h4>
+                            <h3 id="totalItems">0</h3>
+                            <p>发布的物品总数</p>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="stat-card" style="background: linear-gradient(135deg, #f59e0b, #fbbf24);">
+                            <h4><i class="fas fa-check-circle"></i> 成功认领</h4>
+                            <h3 id="successClaims">0</h3>
+                            <p>已完成的认领数</p>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="stat-card" style="background: linear-gradient(135deg, #ef4444, #f87171);">
+                            <h4><i class="fas fa-exclamation-triangle"></i> 待处理举报</h4>
+                            <h3 id="pendingReports">0</h3>
+                            <p>需要处理的举报</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 今日数据 -->
+                <div class="content-card">
+                    <h4><i class="fas fa-chart-bar"></i> 今日数据概览</h4>
+                    <div class="row">
+                        <div class="col-md-4">
+                            <div class="today-stat-item">
+                                <div class="today-stat-label">新增用户</div>
+                                <div class="today-stat-value" id="todayNewUsers">0</div>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="today-stat-item">
+                                <div class="today-stat-label">新增物品</div>
+                                <div class="today-stat-value" id="todayNewItems">0</div>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="today-stat-item">
+                                <div class="today-stat-label">完成认领</div>
+                                <div class="today-stat-value" id="todayCompletedClaims">0</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 待办事项和最近动态 -->
+                <div class="row">
+                    <!-- 待办事项提醒 -->
+                    <div class="col-md-4">
+                        <div class="content-card">
+                            <h4><i class="fas fa-tasks"></i> 待办事项提醒</h4>
+                            <div class="todo-list">
+                                <div class="todo-item todo-item-urgent">
+                                    <div class="todo-content">
+                                        <i class="fas fa-exclamation-circle todo-icon"></i>
+                                        <span>处理用户举报</span>
+                                    </div>
+                                    <button class="btn btn-sm btn-handle" onclick="location.href='/admin/reports'">去处理</button>
+                                </div>
+                                <div class="todo-item todo-item-important">
+                                    <div class="todo-content">
+                                        <i class="fas fa-exclamation-triangle todo-icon"></i>
+                                        <span>审核违规物品</span>
+                                    </div>
+                                    <button class="btn btn-sm btn-handle" onclick="location.href='/admin/item-management'">去处理</button>
+                                </div>
+                                <div class="todo-item todo-item-normal">
+                                    <div class="todo-content">
+                                        <i class="fas fa-info-circle todo-icon"></i>
+                                        <span>查看新用户</span>
+                                    </div>
+                                    <button class="btn btn-sm btn-handle" onclick="location.href='/admin/users'">去处理</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- 最近动态表格 -->
+                    <div class="col-md-8">
+                        <div class="content-card">
+                            <h4><i class="fas fa-history"></i> 最近动态</h4>
+                            <table class="table table-hover">
+                                <thead>
+                                    <tr>
+                                        <th>时间</th>
+                                        <th>类型</th>
+                                        <th>描述</th>
+                                        <th>操作人</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="recentActivityTable">
+                                    <tr>
+                                        <td colspan="4" class="text-center text-muted">暂无数据</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 快捷入口 -->
+                <div class="content-card">
+                    <h4><i class="fas fa-rocket"></i> 快捷入口</h4>
+                    <div class="row">
+                        <div class="col-md-3">
+                            <button class="btn btn-quick" onclick="location.href='/admin/item-management'">
+                                <i class="fas fa-plus-circle"></i>
+                                <span>发布物品</span>
+                            </button>
+                        </div>
+                        <div class="col-md-3">
+                            <button class="btn btn-quick btn-quick-success" onclick="location.href='/admin/users'">
+                                <i class="fas fa-user-plus"></i>
+                                <span>添加用户</span>
+                            </button>
+                        </div>
+                        <div class="col-md-3">
+                            <button class="btn btn-quick btn-quick-warning" onclick="location.href='/admin/reports'">
+                                <i class="fas fa-tasks"></i>
+                                <span>处理举报</span>
+                            </button>
+                        </div>
+                        <div class="col-md-3">
+                            <button class="btn btn-quick btn-quick-info" onclick="location.href='/admin/statistics'">
+                                <i class="fas fa-chart-line"></i>
+                                <span>查看统计</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- jQuery -->
+    <script th:src="@{/webjars/jquery/jquery.min.js}"></script>
+    <!-- Bootstrap JS -->
+    <script th:src="@{/webjars/bootstrap/js/bootstrap.bundle.min.js}"></script>
+    
+    <script>
+        // 移动端菜单切换
+        function toggleSidebar() {
+            const sidebar = document.querySelector('.admin-sidebar');
+            if (sidebar.style.width === '0px' || sidebar.style.width === '') {
+                sidebar.style.width = '250px';
+            } else {
+                sidebar.style.width = '0px';
+            }
+        }
+        
+        // 通用工具函数
+        function showSuccess(message) {
+            alert(message);
+        }
+        
+        function showError(message) {
+            alert(message);
+        }
+        
+        function confirmAction(message, callback) {
+            if (confirm(message)) {
+                callback();
+            }
+        }
+    </script>
+    
+    <script>
+        $(document).ready(function() {
+            // 加载统计数据
+            loadDashboardData();
+        });
+
+        function loadDashboardData() {
+            $.ajax({
+                url: '/admin/api/statistics/overview',
+                method: 'GET',
+                success: function(response) {
+                    if (response.code === 0 && response.data) {
+                        const data = response.data;
+                        
+                        // 更新统计数据
+                        $('#totalUsers').text(data.totalUsers || 0);
+                        $('#totalItems').text(data.totalItems || 0);
+                        $('#successClaims').text(data.successClaims || 0);
+                        $('#pendingReports').text(data.pendingReports || 0);
+                        
+                        // 更新今日数据
+                        $('#todayNewUsers').text(data.todayNewUsers || 0);
+                        $('#todayNewItems').text(data.todayNewItems || 0);
+                        $('#todayCompletedClaims').text(data.todayCompletedClaims || 0);
+                    }
+                },
+                error: function(err) {
+                    console.error('加载统计数据失败:', err);
+                }
+            });
+
+            // 加载最近动态
+            loadRecentActivity();
+        }
+
+        function loadRecentActivity() {
+            $.ajax({
+                url: '/admin/api/log/recent',
+                method: 'GET',
+                success: function(response) {
+                    if (response.code === 0 && response.data && response.data.length > 0) {
+                        let html = '';
+                        response.data.forEach(log => {
+                            html += `
+                                <tr>
+                                    <td>${new Date(log.createdTime).toLocaleString()}</td>
+                                    <td><span class="badge badge-info">${log.operation}</span></td>
+                                    <td>${log.description || '-'}</td>
+                                    <td>${log.userName || '系统'}</td>
+                                </tr>
+                            `;
+                        });
+                        $('#recentActivityTable').html(html);
+                    }
+                },
+                error: function(err) {
+                    console.error('加载最近动态失败:', err);
+                }
+            });
+        }
+    </script>
+</body>
+</html>
